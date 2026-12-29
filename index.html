@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Only the font weights the page uses, loaded without blocking
          first paint: the title shows at once, then swaps to Cormorant. -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Courier+Prime:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Courier+Prime:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Courier+Prime:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" /></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Newsreader:opsz,wght@6..72,400..600&family=Source+Sans+3:wght@400;600&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Newsreader:opsz,wght@6..72,400..600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Newsreader:opsz,wght@6..72,400..600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" /></noscript>
     <style>
       /* Dark is the site's default mode; the round toggle in the
          top-right corner switches to light. One palette drives the
@@ -526,12 +526,14 @@
         text-align: center;
       }
       .authors .lede {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 450;
         text-align: center;
         color: var(--gray);
         margin: 0 auto 3rem;
-        max-width: 34rem;
-        font-size: 1.05rem;
-        line-height: 1.55;
+        max-width: 36rem;
+        font-size: 1.16rem;
+        line-height: 1.6;
       }
       /* One featured author at a time: the card slides out to the
          right while the next one slides in from the left. The stage
@@ -635,9 +637,11 @@
         margin: 0.45rem 0 0.8rem;
       }
       .card .intro {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 450;
         color: var(--gray);
-        font-size: 1.05rem;
-        line-height: 1.6;
+        font-size: 1.1rem;
+        line-height: 1.55;
         margin: 0;
       }
       .card .works {
@@ -649,7 +653,7 @@
       }
       .card .works::before {
         content: "Known for ";
-        font-family: "Source Sans 3", sans-serif;
+        font-family: "Source Sans 3", system-ui, sans-serif;
         font-style: normal;
         font-size: 0.78rem;
         font-weight: 600;
@@ -695,8 +699,10 @@
         margin: 0;
       }
       .collection-head .lede {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 450;
         color: var(--collection-gray);
-        font-size: 1.12rem;
+        font-size: 1.22rem;
         line-height: 1.6;
         max-width: 36rem;
         margin: 1.4rem 0 0;
@@ -1093,6 +1099,14 @@
           visibility 0s;
       }
       .author-panel-clip { overflow: hidden; min-height: 0; }
+      /* Description prose reads in Newsreader, an editorial serif
+         drawn for long-form reading on screens: its optical-size
+         axis keeps small text sturdy and large text refined, and
+         it sits under the Cormorant headings the way article text
+         sits under a magazine headline. Labels, facts and other
+         apparatus stay in the UI sans (inherited from body), and
+         italic passages (quotes, work titles) name Cormorant
+         themselves and are untouched by this. */
       .author-bio {
         display: grid;
         grid-template-columns: 280px 1fr;
@@ -1164,15 +1178,17 @@
       }
       .author-text h4:first-child { margin-top: 0.2rem; }
       .author-text p {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 450;
         color: var(--collection-text);
-        font-size: 1.06rem;
-        line-height: 1.75;
+        font-size: 1.15rem;
+        line-height: 1.72;
         margin: 0 0 1rem;
         max-width: 38rem;
       }
       .author-text p.dropcap::first-letter {
-        font-family: "Cormorant Garamond", Georgia, serif;
-        font-weight: 700;
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 600;
         font-size: 3.4em;
         line-height: 0.82;
         float: left;
@@ -1199,7 +1215,7 @@
         font-size: 1.14rem;
       }
       .works-list span {
-        font-family: "Source Sans 3", sans-serif;
+        font-family: "Source Sans 3", system-ui, sans-serif;
         font-style: normal;
         font-size: 0.85rem;
         color: var(--collection-gray);
@@ -1352,13 +1368,16 @@
         display: block;
       }
       .work-text p {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 450;
         color: var(--collection-text);
-        font-size: 1.06rem;
-        line-height: 1.75;
+        font-size: 1.15rem;
+        line-height: 1.72;
         margin: 0 0 1rem;
         max-width: 38rem;
       }
       .work-note span {
+        font-family: "Source Sans 3", system-ui, sans-serif;
         display: block;
         color: var(--collection-accent);
         font-size: 0.78rem;
@@ -1419,9 +1438,11 @@
         margin: 0;
       }
       .tl-gap {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 450;
         color: var(--collection-gray);
-        font-size: 0.98rem;
-        line-height: 1.6;
+        font-size: 1.07rem;
+        line-height: 1.65;
         max-width: 34rem;
         margin: 0.6rem 0 0;
       }
@@ -1660,15 +1681,13 @@
         line-height: 0.95;
         margin: 0;
       }
-      /* The version reads as a typewriter stamp under the title:
-         Courier Prime suits a library of writers better than a
-         Times-style serif, which would blend into the headings */
+      /* The version matches the description prose: Newsreader */
       .about-version {
         color: var(--accent);
-        font-family: "Courier Prime", "Courier New", Courier, monospace;
-        font-size: 1.2rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
         margin: 1.6rem 0 0;
       }
       .about-back { color: var(--gray); }
@@ -1699,7 +1718,7 @@
         .card .text { padding: 1.3rem 1.2rem 1.3rem 0.55rem; }
         .card h3 { font-size: 1.55rem; }
         .card h3.long-name { font-size: 1.38rem; }
-        .card .intro { font-size: 0.95rem; }
+        .card .intro { font-size: 1rem; }
         .card .works { font-size: 1.02rem; }
       }
     </style>
@@ -1753,7 +1772,6 @@
       <a href="#authors" data-route="authors">Authors</a>
       <a href="#works" data-route="works">Works</a>
       <a href="#timeline" data-route="timeline">Timeline</a>
-      <a href="#featured" data-route="featured">Featured Authors</a>
       <a href="#about" data-route="about">About</a>
     </nav>
 
@@ -5771,7 +5789,7 @@
       <div class="about-inner">
         <div class="ornament" aria-hidden="true"><span></span></div>
         <h2>About</h2>
-        <p class="about-version">v1.1</p>
+        <p class="about-version">v1.2</p>
         <a class="collection-back about-back" href="#top">← Back to Home</a>
       </div>
     </div>
