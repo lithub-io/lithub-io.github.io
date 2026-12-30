@@ -603,13 +603,21 @@
         overflow: hidden;
         position: relative;
       }
-      .card .photo img {
+      /* Every portrait on the site gets the same treatment:
+         black-and-white with a touch more contrast */
+      .card .photo img,
+      .author-thumb,
+      .author-portrait img,
+      .work-thumb,
+      .tl-thumb {
         display: block;
+        filter: grayscale(1) contrast(1.05);
+      }
+      .card .photo img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         object-position: center 18%;
-        filter: grayscale(1) contrast(1.05);
         /* The portrait itself dissolves toward the text side */
         -webkit-mask-image: linear-gradient(to right, #000 68%, transparent 100%);
         mask-image: linear-gradient(to right, #000 68%, transparent 100%);
@@ -706,6 +714,11 @@
         line-height: 1.6;
         max-width: 36rem;
         margin: 1.4rem 0 0;
+      }
+      /* The Authors page intro sits a step smaller under its heading */
+      #authorsView .collection-head .lede {
+        font-size: 1.06rem;
+        line-height: 1.55;
       }
       .collection-head .rule {
         width: 4.5rem;
@@ -1047,8 +1060,6 @@
         height: 96px;
         object-fit: cover;
         object-position: center 15%;
-        filter: grayscale(1) contrast(1.05);
-        display: block;
       }
       .author-name {
         font-family: "Cormorant Garamond", Georgia, serif;
@@ -1082,20 +1093,48 @@
       .author-toggle:hover .author-chevron {
         color: var(--collection-accent);
       }
-      .author-entry.is-open .author-chevron { transform: rotate(180deg); }
+      /* The chevron turns on the same smooth curve as the slide
+         below, in both directions, so the whole motion shares
+         one rhythm and neither end snaps. */
+      .author-entry .author-chevron {
+        transition: transform 0.42s cubic-bezier(0.42, 0, 0.58, 1), color 0.25s ease;
+      }
+      .author-entry.is-open .author-chevron {
+        transform: rotate(180deg);
+        transition: transform 0.42s cubic-bezier(0.42, 0, 0.58, 1), color 0.25s ease;
+      }
 
-      /* The biography slides down smoothly */
-      .author-panel {
+      /* The biography and work panels slide down smoothly,
+         the same way on both pages */
+      .author-panel,
+      .work-panel {
         display: grid;
         grid-template-rows: 0fr;
         visibility: hidden;
         transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1),
           visibility 0s linear 0.55s;
       }
-      .author-entry.is-open .author-panel {
+      /* Author slides open and close on one shared ease-in-out
+         curve: the panel starts from rest, gathers speed through
+         the middle, and eases back to rest as it lands, the same
+         in both directions. (Closing used to be the exact
+         time-reverse of an ease-out opening, which meant it
+         arrived at full speed and stopped dead — the sudden
+         final snap.) The closed state's transition is the one
+         that runs while closing. */
+      .author-panel {
+        transition: grid-template-rows 0.45s cubic-bezier(0.42, 0, 0.58, 1),
+          visibility 0s linear 0.45s;
+      }
+      .author-entry.is-open .author-panel,
+      .work-entry.is-open .work-panel {
         grid-template-rows: 1fr;
         visibility: visible;
         transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s;
+      }
+      .author-entry.is-open .author-panel {
+        transition: grid-template-rows 0.45s cubic-bezier(0.42, 0, 0.58, 1),
           visibility 0s;
       }
       .author-panel-clip { overflow: hidden; min-height: 0; }
@@ -1114,9 +1153,20 @@
         padding: 0.6rem 0.4rem 3rem calc(3rem + 76px + 2.8rem);
         opacity: 0;
         transform: translateY(-10px);
-        transition: opacity 0.45s ease 0.08s, transform 0.45s ease 0.08s;
+        /* The text fades and drifts on the panel's own curve, so
+           it leaves and returns in step with the slide: closing,
+           it is gone just before the panel lands; opening, it
+           waits a beat for the panel to start, then settles in
+           as the panel does. */
+        transition: opacity 0.42s cubic-bezier(0.42, 0, 0.58, 1),
+          transform 0.42s cubic-bezier(0.42, 0, 0.58, 1);
       }
-      .author-entry.is-open .author-bio { opacity: 1; transform: translateY(0); }
+      .author-entry.is-open .author-bio {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 0.42s cubic-bezier(0.42, 0, 0.58, 1) 0.04s,
+          transform 0.42s cubic-bezier(0.42, 0, 0.58, 1) 0.04s;
+      }
       /* Description portraits are tall rectangles (3:4), not the
          near-square wide box they used to get on a phone: faces
          need the height, and a square crop sliced chins and
@@ -1134,8 +1184,6 @@
         aspect-ratio: 3 / 4;
         object-fit: cover;
         object-position: center 15%;
-        filter: grayscale(1) contrast(1.05);
-        display: block;
       }
       /* Plato's portrait is a tight head-only crop, unlike the
          busts with shoulders, so his plate keeps the picture's
@@ -1336,19 +1384,6 @@
         margin-top: 0.4rem;
       }
       .work-entry.is-open .author-chevron { transform: rotate(180deg); }
-      .work-panel {
-        display: grid;
-        grid-template-rows: 0fr;
-        visibility: hidden;
-        transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0s linear 0.55s;
-      }
-      .work-entry.is-open .work-panel {
-        grid-template-rows: 1fr;
-        visibility: visible;
-        transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0s;
-      }
       .work-body {
         display: grid;
         grid-template-columns: 120px 1fr;
@@ -1364,8 +1399,6 @@
         height: 150px;
         object-fit: cover;
         object-position: center 15%;
-        filter: grayscale(1) contrast(1.05);
-        display: block;
       }
       .work-text p {
         font-family: "Newsreader", Georgia, "Times New Roman", serif;
@@ -1491,8 +1524,6 @@
         height: 80px;
         object-fit: cover;
         object-position: center 15%;
-        filter: grayscale(1) contrast(1.05);
-        display: block;
       }
       .tl-main { min-width: 0; display: block; }
       .tl-name {
@@ -1812,7 +1843,14 @@
 
           <a class="card" id="featuredCardB" href="#authors/tolstoy" aria-hidden="true" tabindex="-1" hidden>
             <div class="photo">
-              <img src="assets/tolstoy-560.webp" alt="" decoding="async" />
+              <img
+                src="assets/tolstoy-560.webp"
+                srcset="assets/tolstoy-320.webp 320w, assets/tolstoy-560.webp 560w"
+                sizes="(max-width: 480px) 36vw, 320px"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <div class="text">
               <h3></h3>
@@ -1943,7 +1981,7 @@
             <img
               class="author-thumb"
               src="assets/tolstoy-320.webp"
-              srcset="assets/tolstoy-320.webp 320w, assets/tolstoy-560.webp 560w, assets/tolstoy-700.webp 700w"
+              srcset="assets/tolstoy-160.webp 160w, assets/tolstoy-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2016,7 +2054,7 @@
             <img
               class="author-thumb"
               src="assets/hugo-320.webp"
-              srcset="assets/hugo-320.webp 320w, assets/hugo-560.webp 560w, assets/hugo-798.webp 798w"
+              srcset="assets/hugo-160.webp 160w, assets/hugo-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2089,7 +2127,7 @@
             <img
               class="author-thumb"
               src="assets/woolf-320.webp"
-              srcset="assets/woolf-320.webp 320w, assets/woolf-560.webp 560w, assets/woolf-800.webp 800w"
+              srcset="assets/woolf-160.webp 160w, assets/woolf-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2162,7 +2200,7 @@
             <img
               class="author-thumb"
               src="assets/goethe-320.webp"
-              srcset="assets/goethe-320.webp 320w, assets/goethe-560.webp 560w, assets/goethe-800.webp 800w"
+              srcset="assets/goethe-160.webp 160w, assets/goethe-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2235,7 +2273,7 @@
             <img
               class="author-thumb"
               src="assets/dickens-320.webp"
-              srcset="assets/dickens-320.webp 320w, assets/dickens-560.webp 560w"
+              srcset="assets/dickens-160.webp 160w, assets/dickens-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2308,7 +2346,7 @@
             <img
               class="author-thumb"
               src="assets/kafka-320.webp"
-              srcset="assets/kafka-320.webp 320w, assets/kafka-560.webp 560w"
+              srcset="assets/kafka-160.webp 160w, assets/kafka-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2379,7 +2417,7 @@
             <img
               class="author-thumb"
               src="assets/camus-320.webp"
-              srcset="assets/camus-320.webp 320w, assets/camus-560.webp 560w"
+              srcset="assets/camus-160.webp 160w, assets/camus-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2450,7 +2488,7 @@
             <img
               class="author-thumb"
               src="assets/sartre-320.webp"
-              srcset="assets/sartre-320.webp 320w, assets/sartre-560.webp 560w"
+              srcset="assets/sartre-160.webp 160w, assets/sartre-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2521,7 +2559,7 @@
             <img
               class="author-thumb"
               src="assets/hemingway-320.webp"
-              srcset="assets/hemingway-320.webp 320w, assets/hemingway-560.webp 560w"
+              srcset="assets/hemingway-160.webp 160w, assets/hemingway-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2592,7 +2630,7 @@
             <img
               class="author-thumb"
               src="assets/fitzgerald-320.webp"
-              srcset="assets/fitzgerald-320.webp 320w, assets/fitzgerald-560.webp 560w"
+              srcset="assets/fitzgerald-160.webp 160w, assets/fitzgerald-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2662,7 +2700,7 @@
             <img
               class="author-thumb"
               src="assets/twain-centered-320.webp"
-              srcset="assets/twain-centered-320.webp 320w, assets/twain-centered-560.webp 560w"
+              srcset="assets/twain-centered-160.webp 160w, assets/twain-centered-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2732,7 +2770,7 @@
             <img
               class="author-thumb"
               src="assets/poe-320.webp"
-              srcset="assets/poe-320.webp 320w, assets/poe-560.webp 560w"
+              srcset="assets/poe-160.webp 160w, assets/poe-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2802,7 +2840,7 @@
             <img
               class="author-thumb"
               src="assets/wilde-320.webp"
-              srcset="assets/wilde-320.webp 320w, assets/wilde-560.webp 560w"
+              srcset="assets/wilde-160.webp 160w, assets/wilde-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2873,7 +2911,7 @@
             <img
               class="author-thumb"
               src="assets/orwell-320.webp"
-              srcset="assets/orwell-320.webp 320w, assets/orwell-560.webp 560w"
+              srcset="assets/orwell-160.webp 160w, assets/orwell-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -2943,7 +2981,7 @@
             <img
               class="author-thumb"
               src="assets/huxley-centered-320.webp"
-              srcset="assets/huxley-centered-320.webp 320w, assets/huxley-centered-560.webp 560w"
+              srcset="assets/huxley-centered-160.webp 160w, assets/huxley-centered-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3014,7 +3052,7 @@
             <img
               class="author-thumb"
               src="assets/garcia-marquez-320.webp"
-              srcset="assets/garcia-marquez-320.webp 320w, assets/garcia-marquez-560.webp 560w"
+              srcset="assets/garcia-marquez-160.webp 160w, assets/garcia-marquez-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3084,7 +3122,7 @@
             <img
               class="author-thumb"
               src="assets/borges-centered-320.webp"
-              srcset="assets/borges-centered-320.webp 320w, assets/borges-centered-560.webp 560w"
+              srcset="assets/borges-centered-160.webp 160w, assets/borges-centered-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3154,7 +3192,7 @@
             <img
               class="author-thumb"
               src="assets/faulkner-320.webp"
-              srcset="assets/faulkner-320.webp 320w, assets/faulkner-560.webp 560w"
+              srcset="assets/faulkner-160.webp 160w, assets/faulkner-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3224,7 +3262,7 @@
             <img
               class="author-thumb"
               src="assets/dickinson-320.webp"
-              srcset="assets/dickinson-320.webp 320w, assets/dickinson-560.webp 560w"
+              srcset="assets/dickinson-160.webp 160w, assets/dickinson-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3295,7 +3333,7 @@
             <img
               class="author-thumb"
               src="assets/milton-centered-320.webp"
-              srcset="assets/milton-centered-320.webp 320w, assets/milton-centered-560.webp 560w"
+              srcset="assets/milton-centered-160.webp 160w, assets/milton-centered-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3366,7 +3404,7 @@
             <img
               class="author-thumb"
               src="assets/chaucer-320.webp"
-              srcset="assets/chaucer-320.webp 320w, assets/chaucer-560.webp 560w"
+              srcset="assets/chaucer-160.webp 160w, assets/chaucer-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3436,7 +3474,7 @@
             <img
               class="author-thumb"
               src="assets/ibsen-320.webp"
-              srcset="assets/ibsen-320.webp 320w, assets/ibsen-560.webp 560w"
+              srcset="assets/ibsen-160.webp 160w, assets/ibsen-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3508,7 +3546,7 @@
             <img
               class="author-thumb"
               src="assets/chekhov-320.webp"
-              srcset="assets/chekhov-320.webp 320w, assets/chekhov-560.webp 560w"
+              srcset="assets/chekhov-160.webp 160w, assets/chekhov-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3578,7 +3616,7 @@
             <img
               class="author-thumb"
               src="assets/gogol-320.webp"
-              srcset="assets/gogol-320.webp 320w, assets/gogol-560.webp 560w"
+              srcset="assets/gogol-160.webp 160w, assets/gogol-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3648,7 +3686,7 @@
             <img
               class="author-thumb"
               src="assets/turgenev-320.webp"
-              srcset="assets/turgenev-320.webp 320w, assets/turgenev-560.webp 560w"
+              srcset="assets/turgenev-160.webp 160w, assets/turgenev-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3718,7 +3756,7 @@
             <img
               class="author-thumb"
               src="assets/bulgakov-centered-320.webp"
-              srcset="assets/bulgakov-centered-320.webp 320w, assets/bulgakov-centered-560.webp 560w"
+              srcset="assets/bulgakov-centered-160.webp 160w, assets/bulgakov-centered-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3787,7 +3825,7 @@
             <img
               class="author-thumb"
               src="assets/pushkin-320.webp"
-              srcset="assets/pushkin-320.webp 320w, assets/pushkin-560.webp 560w"
+              srcset="assets/pushkin-160.webp 160w, assets/pushkin-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3859,7 +3897,7 @@
             <img
               class="author-thumb"
               src="assets/zola-320.webp"
-              srcset="assets/zola-320.webp 320w, assets/zola-560.webp 560w"
+              srcset="assets/zola-160.webp 160w, assets/zola-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -3930,7 +3968,7 @@
             <img
               class="author-thumb"
               src="assets/hardy-320.webp"
-              srcset="assets/hardy-320.webp 320w, assets/hardy-560.webp 560w"
+              srcset="assets/hardy-160.webp 160w, assets/hardy-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4000,7 +4038,7 @@
             <img
               class="author-thumb"
               src="assets/lawrence-320.webp"
-              srcset="assets/lawrence-320.webp 320w, assets/lawrence-560.webp 560w"
+              srcset="assets/lawrence-160.webp 160w, assets/lawrence-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4070,7 +4108,7 @@
             <img
               class="author-thumb"
               src="assets/conrad-320.webp"
-              srcset="assets/conrad-320.webp 320w, assets/conrad-560.webp 560w"
+              srcset="assets/conrad-160.webp 160w, assets/conrad-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4142,7 +4180,7 @@
             <img
               class="author-thumb"
               src="assets/plato-black-320.webp"
-              srcset="assets/plato-black-320.webp 320w, assets/plato-black-560.webp 560w"
+              srcset="assets/plato-black-160.webp 160w, assets/plato-black-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4214,7 +4252,7 @@
             <img
               class="author-thumb"
               src="assets/aristotle-320.webp"
-              srcset="assets/aristotle-320.webp 320w, assets/aristotle-560.webp 560w"
+              srcset="assets/aristotle-160.webp 160w, assets/aristotle-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4286,7 +4324,7 @@
             <img
               class="author-thumb"
               src="assets/socrates-320.webp"
-              srcset="assets/socrates-320.webp 320w, assets/socrates-560.webp 560w"
+              srcset="assets/socrates-160.webp 160w, assets/socrates-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4357,7 +4395,7 @@
             <img
               class="author-thumb"
               src="assets/sophocles-320.webp"
-              srcset="assets/sophocles-320.webp 320w, assets/sophocles-560.webp 560w"
+              srcset="assets/sophocles-160.webp 160w, assets/sophocles-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4429,7 +4467,7 @@
             <img
               class="author-thumb"
               src="assets/dostoevsky-320.webp"
-              srcset="assets/dostoevsky-320.webp 320w, assets/dostoevsky-560.webp 560w"
+              srcset="assets/dostoevsky-160.webp 160w, assets/dostoevsky-320.webp 320w"
               sizes="(max-width: 560px) 52px, 76px"
               alt=""
               loading="lazy"
@@ -4529,7 +4567,7 @@
         <article class="work-entry" data-search="antigone sophocles">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-sophocles">
             <span class="work-year">c. 441 BC</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Antigone</span>
               <span class="work-author">Sophocles · Tragedy</span>
             </span>
@@ -4540,7 +4578,7 @@
           <div class="work-panel" id="work-panel-sophocles" role="region" aria-label="About Antigone">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/sophocles-320.webp" alt="Black-and-white portrait of Sophocles" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/sophocles-320.webp" srcset="assets/sophocles-160.webp 160w, assets/sophocles-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Sophocles" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>After a civil war, Creon forbids the burial of a traitor; Antigone defies the decree to bury her brother and accepts the consequences. Conscience against the state, in fewer than 1,400 lines.</p>
                   <p class="work-note"><span>Reading note</span>Short and stark — the easiest way into Greek tragedy, and it still feels like an argument happening now.</p>
@@ -4553,7 +4591,7 @@
         <article class="work-entry" data-search="apology socrates">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-socrates">
             <span class="work-year">c. 395 BC</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Apology</span>
               <span class="work-author">Socrates · Philosophical dialogue</span>
             </span>
@@ -4564,7 +4602,7 @@
           <div class="work-panel" id="work-panel-socrates" role="region" aria-label="About Apology">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/socrates-320.webp" alt="Black-and-white portrait of Socrates" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/socrates-320.webp" srcset="assets/socrates-160.webp 160w, assets/socrates-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Socrates" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Socrates wrote nothing himself; here Plato records his defence at the trial that sentenced him to death. He questions Athens, refuses to beg, and drinks the hemlock unshaken.</p>
                   <p class="work-note"><span>Reading note</span>Brief and gripping. Read it first, then Crito and Phaedo for his final days.</p>
@@ -4577,7 +4615,7 @@
         <article class="work-entry" data-search="republic plato">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-plato">
             <span class="work-year">c. 375 BC</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Republic</span>
               <span class="work-author">Plato · Philosophy</span>
             </span>
@@ -4588,7 +4626,7 @@
           <div class="work-panel" id="work-panel-plato" role="region" aria-label="About Republic">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/plato-black-320.webp" alt="Black-and-white portrait of Plato" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/plato-black-320.webp" srcset="assets/plato-black-160.webp 160w, assets/plato-black-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Plato" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>In conversation with Socrates, Plato asks what justice is and builds an ideal city to find out — arriving at philosopher-kings, the allegory of the cave, and a blueprint argued over ever since.</p>
                   <p class="work-note"><span>Reading note</span>Long, but Books I, II and VII carry the famous arguments; start there.</p>
@@ -4601,7 +4639,7 @@
         <article class="work-entry" data-search="poetics aristotle">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-aristotle">
             <span class="work-year">c. 335 BC</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Poetics</span>
               <span class="work-author">Aristotle · Literary theory</span>
             </span>
@@ -4612,7 +4650,7 @@
           <div class="work-panel" id="work-panel-aristotle" role="region" aria-label="About Poetics">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/aristotle-320.webp" alt="Black-and-white portrait of Aristotle" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/aristotle-320.webp" srcset="assets/aristotle-160.webp 160w, assets/aristotle-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Aristotle" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Aristotle dissects tragedy — plot, character, catharsis — and in doing so invents literary criticism. Nearly every idea about how stories work traces back to this short treatise.</p>
                   <p class="work-note"><span>Reading note</span>A slim read that quietly explains why the other books on this page work.</p>
@@ -4625,7 +4663,7 @@
         <article class="work-entry" data-search="the canterbury tales geoffrey chaucer">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-chaucer">
             <span class="work-year">c. 1387–1400</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Canterbury Tales</span>
               <span class="work-author">Geoffrey Chaucer · Poetry · Story collection</span>
             </span>
@@ -4636,7 +4674,7 @@
           <div class="work-panel" id="work-panel-chaucer" role="region" aria-label="About The Canterbury Tales">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/chaucer-320.webp" alt="Black-and-white portrait of Geoffrey Chaucer" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/chaucer-320.webp" srcset="assets/chaucer-160.webp 160w, assets/chaucer-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Geoffrey Chaucer" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Thirty pilgrims ride to Canterbury telling tales to pass the road — romance, farce, sermon and fable — while Chaucer sketches each teller with a novelist’s eye, centuries before the novel.</p>
                   <p class="work-note"><span>Reading note</span>Start with the General Prologue and the Miller’s and Wife of Bath’s tales; a modern translation keeps the jokes alive.</p>
@@ -4649,7 +4687,7 @@
         <article class="work-entry" data-search="paradise lost john milton">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-milton">
             <span class="work-year">1667</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Paradise Lost</span>
               <span class="work-author">John Milton · Epic poem</span>
             </span>
@@ -4660,7 +4698,7 @@
           <div class="work-panel" id="work-panel-milton" role="region" aria-label="About Paradise Lost">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/milton-centered-320.webp" alt="Black-and-white portrait of John Milton" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/milton-centered-320.webp" srcset="assets/milton-centered-160.webp 160w, assets/milton-centered-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of John Milton" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Satan, cast out of Heaven, plots revenge by tempting Adam and Eve — and steals the poem. Milton’s blank verse retells the Fall on a cosmic scale, in the grandest English ever written.</p>
                   <p class="work-note"><span>Reading note</span>Books I and II are the famous ones. Read aloud; the verse is built for the ear.</p>
@@ -4673,7 +4711,7 @@
         <article class="work-entry" data-search="faust, part i johann wolfgang von goethe">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-goethe">
             <span class="work-year">1808</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Faust, Part I</span>
               <span class="work-author">Johann Wolfgang von Goethe · Verse tragedy</span>
             </span>
@@ -4684,7 +4722,7 @@
           <div class="work-panel" id="work-panel-goethe" role="region" aria-label="About Faust, Part I">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/goethe-320.webp" alt="Black-and-white portrait of Johann Wolfgang von Goethe" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/goethe-320.webp" srcset="assets/goethe-160.webp 160w, assets/goethe-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Johann Wolfgang von Goethe" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>The scholar Faust, bored with all knowledge, bargains with Mephistopheles for experience without limit. Goethe worked on Faust for most of his life; Part I holds the tragedy of Gretchen.</p>
                   <p class="work-note"><span>Reading note</span>Dense but propulsive. Part II, finished the year he died, is stranger and grander.</p>
@@ -4697,7 +4735,7 @@
         <article class="work-entry" data-search="eugene onegin alexander pushkin">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-pushkin">
             <span class="work-year">1833</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Eugene Onegin</span>
               <span class="work-author">Alexander Pushkin · Novel in verse</span>
             </span>
@@ -4708,7 +4746,7 @@
           <div class="work-panel" id="work-panel-pushkin" role="region" aria-label="About Eugene Onegin">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/pushkin-320.webp" alt="Black-and-white portrait of Alexander Pushkin" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/pushkin-320.webp" srcset="assets/pushkin-160.webp 160w, assets/pushkin-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Alexander Pushkin" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>A jaded Petersburg dandy rejects the love of Tatyana, kills his friend in a duel, and returns years later to find the tables turned. Russia’s founding novel, told in sparkling verse.</p>
                   <p class="work-note"><span>Reading note</span>A good verse translation reads like a novel; the story is swift and sad.</p>
@@ -4721,7 +4759,7 @@
         <article class="work-entry" data-search="dead souls nikolai gogol">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-gogol">
             <span class="work-year">1842</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Dead Souls</span>
               <span class="work-author">Nikolai Gogol · Novel</span>
             </span>
@@ -4732,7 +4770,7 @@
           <div class="work-panel" id="work-panel-gogol" role="region" aria-label="About Dead Souls">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/gogol-320.webp" alt="Black-and-white portrait of Nikolai Gogol" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/gogol-320.webp" srcset="assets/gogol-160.webp 160w, assets/gogol-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Nikolai Gogol" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Chichikov tours the provinces buying up “dead souls” — serfs who have died but still count on paper — in a scam that exposes the whole of Russian society. Gogol called it an epic poem.</p>
                   <p class="work-note"><span>Reading note</span>Funny and grotesque at once; the landowners’ gallery is the point.</p>
@@ -4745,7 +4783,7 @@
         <article class="work-entry" data-search="“the raven” edgar allan poe">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-poe">
             <span class="work-year">1845</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">“The Raven”</span>
               <span class="work-author">Edgar Allan Poe · Poem</span>
             </span>
@@ -4756,7 +4794,7 @@
           <div class="work-panel" id="work-panel-poe" role="region" aria-label="About “The Raven”">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/poe-320.webp" alt="Black-and-white portrait of Edgar Allan Poe" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/poe-320.webp" srcset="assets/poe-160.webp 160w, assets/poe-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Edgar Allan Poe" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>A grieving man, alone at midnight, is visited by a raven that answers every question with one word: “Nevermore.” The poem made Poe famous overnight and fixed the music of melancholy in English.</p>
                   <p class="work-note"><span>Reading note</span>Five minutes to read, a lifetime to shake off. Then try “The Tell-Tale Heart.”</p>
@@ -4769,7 +4807,7 @@
         <article class="work-entry" data-search="great expectations charles dickens">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-dickens">
             <span class="work-year">1861</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Great Expectations</span>
               <span class="work-author">Charles Dickens · Novel</span>
             </span>
@@ -4780,7 +4818,7 @@
           <div class="work-panel" id="work-panel-dickens" role="region" aria-label="About Great Expectations">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/dickens-320.webp" alt="Black-and-white portrait of Charles Dickens" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/dickens-320.webp" srcset="assets/dickens-160.webp 160w, assets/dickens-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Charles Dickens" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Pip, a blacksmith’s boy, is lifted into London society by a secret benefactor and learns what his “expectations” really cost. Dickens at his tightest: mystery, comedy and a broken heart.</p>
                   <p class="work-note"><span>Reading note</span>The most perfectly plotted Dickens — a fine first Dickens if the big ones daunt you.</p>
@@ -4793,7 +4831,7 @@
         <article class="work-entry" data-search="“hope” is the thing with feathers emily dickinson">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-dickinson">
             <span class="work-year">c. 1861</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">“Hope” is the thing with feathers</span>
               <span class="work-author">Emily Dickinson · Poem</span>
             </span>
@@ -4804,7 +4842,7 @@
           <div class="work-panel" id="work-panel-dickinson" role="region" aria-label="About “Hope” is the thing with feathers">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/dickinson-320.webp" alt="Black-and-white portrait of Emily Dickinson" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/dickinson-320.webp" srcset="assets/dickinson-160.webp 160w, assets/dickinson-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Emily Dickinson" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>In sixteen lines Dickinson turns hope into a small bird that sings through storm and “never stops — at all.” She published almost nothing in her life; the poems were found in a drawer.</p>
                   <p class="work-note"><span>Reading note</span>Read a handful at a time; each poem is a room with the furniture moved.</p>
@@ -4817,7 +4855,7 @@
         <article class="work-entry" data-search="fathers and sons ivan turgenev">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-turgenev">
             <span class="work-year">1862</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Fathers and Sons</span>
               <span class="work-author">Ivan Turgenev · Novel</span>
             </span>
@@ -4828,7 +4866,7 @@
           <div class="work-panel" id="work-panel-turgenev" role="region" aria-label="About Fathers and Sons">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/turgenev-320.webp" alt="Black-and-white portrait of Ivan Turgenev" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/turgenev-320.webp" srcset="assets/turgenev-160.webp 160w, assets/turgenev-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Ivan Turgenev" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>The nihilist Bazarov, who believes in nothing but science, collides with the older generation — and with love. Turgenev gave the word “nihilist” to the world and made both sides human.</p>
                   <p class="work-note"><span>Reading note</span>Short, lucid and sad; the gentlest door into Russian literature.</p>
@@ -4841,7 +4879,7 @@
         <article class="work-entry" data-search="les misérables victor hugo">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-hugo">
             <span class="work-year">1862</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Les Misérables</span>
               <span class="work-author">Victor Hugo · Novel</span>
             </span>
@@ -4852,7 +4890,7 @@
           <div class="work-panel" id="work-panel-hugo" role="region" aria-label="About Les Misérables">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/hugo-320.webp" alt="Black-and-white portrait of Victor Hugo" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/hugo-320.webp" srcset="assets/hugo-160.webp 160w, assets/hugo-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Victor Hugo" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Jean Valjean, a convict hunted for stealing bread, remakes his life while Inspector Javert refuses to let the past go. Around them, Hugo builds all of Paris — its sewers, barricades and poor.</p>
                   <p class="work-note"><span>Reading note</span>Vast, but the story never stalls; abridged editions keep the spine if length worries you.</p>
@@ -4865,7 +4903,7 @@
         <article class="work-entry" data-search="crime and punishment fyodor dostoevsky">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-dostoevsky">
             <span class="work-year">1866</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Crime and Punishment</span>
               <span class="work-author">Fyodor Dostoevsky · Novel</span>
             </span>
@@ -4876,7 +4914,7 @@
           <div class="work-panel" id="work-panel-dostoevsky" role="region" aria-label="About Crime and Punishment">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/dostoevsky-320.webp" alt="Black-and-white portrait of Fyodor Dostoevsky" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/dostoevsky-320.webp" srcset="assets/dostoevsky-160.webp 160w, assets/dostoevsky-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Fyodor Dostoevsky" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Raskolnikov murders a pawnbroker to prove he is beyond ordinary morality, then unravels under guilt and the patient detective Porfiry. A thriller built like a fever.</p>
                   <p class="work-note"><span>Reading note</span>Start here with Dostoevsky: gripping from page one, and the ideas arrive as suspense.</p>
@@ -4889,7 +4927,7 @@
         <article class="work-entry" data-search="war and peace leo tolstoy">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-tolstoy">
             <span class="work-year">1869</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">War and Peace</span>
               <span class="work-author">Leo Tolstoy · Novel</span>
             </span>
@@ -4900,7 +4938,7 @@
           <div class="work-panel" id="work-panel-tolstoy" role="region" aria-label="About War and Peace">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/tolstoy-320.webp" alt="Black-and-white portrait of Leo Tolstoy" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/tolstoy-320.webp" srcset="assets/tolstoy-160.webp 160w, assets/tolstoy-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Leo Tolstoy" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Five families live through Napoleon’s invasion of Russia — balls, battles, marriages and deathbeds — while Tolstoy asks what actually moves history. The benchmark for the big novel.</p>
                   <p class="work-note"><span>Reading note</span>Longer than it feels; the chapters are short and the people unforgettable. Anna Karenina is the tighter alternative.</p>
@@ -4913,7 +4951,7 @@
         <article class="work-entry" data-search="a doll’s house henrik ibsen">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-ibsen">
             <span class="work-year">1879</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">A Doll’s House</span>
               <span class="work-author">Henrik Ibsen · Play</span>
             </span>
@@ -4924,7 +4962,7 @@
           <div class="work-panel" id="work-panel-ibsen" role="region" aria-label="About A Doll’s House">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/ibsen-320.webp" alt="Black-and-white portrait of Henrik Ibsen" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/ibsen-320.webp" srcset="assets/ibsen-160.webp 160w, assets/ibsen-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Henrik Ibsen" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Nora has secretly borrowed money to save her husband’s life; when the secret surfaces, she sees her marriage clearly for the first time — and walks out, slamming the door heard round the world.</p>
                   <p class="work-note"><span>Reading note</span>One evening’s read. The final scene still lands like a shock.</p>
@@ -4937,7 +4975,7 @@
         <article class="work-entry" data-search="adventures of huckleberry finn mark twain">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-twain">
             <span class="work-year">1884</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Adventures of Huckleberry Finn</span>
               <span class="work-author">Mark Twain · Novel</span>
             </span>
@@ -4948,7 +4986,7 @@
           <div class="work-panel" id="work-panel-twain" role="region" aria-label="About Adventures of Huckleberry Finn">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/twain-centered-320.webp" alt="Black-and-white portrait of Mark Twain" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/twain-centered-320.webp" srcset="assets/twain-centered-160.webp 160w, assets/twain-centered-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Mark Twain" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Huck fakes his death and rafts down the Mississippi with Jim, an escaped slave, choosing friendship over everything he was taught. The founding American novel, in a voice like nobody before it.</p>
                   <p class="work-note"><span>Reading note</span>Funny on the surface, radical underneath; read it in Huck’s voice, slowly.</p>
@@ -4961,7 +4999,7 @@
         <article class="work-entry" data-search="germinal émile zola">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-zola">
             <span class="work-year">1885</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Germinal</span>
               <span class="work-author">Émile Zola · Novel</span>
             </span>
@@ -4972,7 +5010,7 @@
           <div class="work-panel" id="work-panel-zola" role="region" aria-label="About Germinal">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/zola-320.webp" alt="Black-and-white portrait of Émile Zola" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/zola-320.webp" srcset="assets/zola-160.webp 160w, assets/zola-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Émile Zola" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Étienne, an unemployed mechanic, joins the miners of northern France and watches hunger turn into a strike. Zola researched the pits himself; the result is the great novel of labour.</p>
                   <p class="work-note"><span>Reading note</span>Grim but humane, with an ending like a seed cracking open — hence the title.</p>
@@ -4985,7 +5023,7 @@
         <article class="work-entry" data-search="the picture of dorian gray oscar wilde">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-wilde">
             <span class="work-year">1890</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Picture of Dorian Gray</span>
               <span class="work-author">Oscar Wilde · Novel</span>
             </span>
@@ -4996,7 +5034,7 @@
           <div class="work-panel" id="work-panel-wilde" role="region" aria-label="About The Picture of Dorian Gray">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/wilde-320.webp" alt="Black-and-white portrait of Oscar Wilde" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/wilde-320.webp" srcset="assets/wilde-160.webp 160w, assets/wilde-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Oscar Wilde" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Dorian Gray stays young while his portrait ages and bears the marks of his sins. Wilde’s only novel — witty, decadent and quietly terrifying about beauty and conscience.</p>
                   <p class="work-note"><span>Reading note</span>Short and quotable on every page; the epigrams alone are worth it.</p>
@@ -5009,7 +5047,7 @@
         <article class="work-entry" data-search="tess of the d’urbervilles thomas hardy">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-hardy">
             <span class="work-year">1891</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Tess of the d’Urbervilles</span>
               <span class="work-author">Thomas Hardy · Novel</span>
             </span>
@@ -5020,7 +5058,7 @@
           <div class="work-panel" id="work-panel-hardy" role="region" aria-label="About Tess of the d’Urbervilles">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/hardy-320.webp" alt="Black-and-white portrait of Thomas Hardy" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/hardy-320.webp" srcset="assets/hardy-160.webp 160w, assets/hardy-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Thomas Hardy" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Tess, a poor country girl, is used by two men — one who takes her body, one who cannot forgive her past — while Hardy indicts the society judging her. His most loved and most painful book.</p>
                   <p class="work-note"><span>Reading note</span>Beautiful and bleak; the Wessex landscape is a character in itself.</p>
@@ -5033,7 +5071,7 @@
         <article class="work-entry" data-search="heart of darkness joseph conrad">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-conrad">
             <span class="work-year">1899</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Heart of Darkness</span>
               <span class="work-author">Joseph Conrad · Novella</span>
             </span>
@@ -5044,7 +5082,7 @@
           <div class="work-panel" id="work-panel-conrad" role="region" aria-label="About Heart of Darkness">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/conrad-320.webp" alt="Black-and-white portrait of Joseph Conrad" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/conrad-320.webp" srcset="assets/conrad-160.webp 160w, assets/conrad-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Joseph Conrad" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Marlow sails up the Congo to find Kurtz, the ivory trader who has become a god in the jungle, and finds the darkness is not only out there. A hundred pages that changed modern fiction.</p>
                   <p class="work-note"><span>Reading note</span>Short but dense; read it twice — the second time the frame narrative clicks.</p>
@@ -5057,7 +5095,7 @@
         <article class="work-entry" data-search="the cherry orchard anton chekhov">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-chekhov">
             <span class="work-year">1904</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Cherry Orchard</span>
               <span class="work-author">Anton Chekhov · Play</span>
             </span>
@@ -5068,7 +5106,7 @@
           <div class="work-panel" id="work-panel-chekhov" role="region" aria-label="About The Cherry Orchard">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/chekhov-320.webp" alt="Black-and-white portrait of Anton Chekhov" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/chekhov-320.webp" srcset="assets/chekhov-160.webp 160w, assets/chekhov-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Anton Chekhov" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>A bankrupt family loses its beloved estate and cherry orchard to the son of a former serf, while talking, laughing and doing nothing. Chekhov called it a comedy; it breaks your heart like one.</p>
                   <p class="work-note"><span>Reading note</span>Read it, then see it if you can — the pauses are the play.</p>
@@ -5081,7 +5119,7 @@
         <article class="work-entry" data-search="sons and lovers d. h. lawrence">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-lawrence">
             <span class="work-year">1913</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Sons and Lovers</span>
               <span class="work-author">D. H. Lawrence · Novel</span>
             </span>
@@ -5092,7 +5130,7 @@
           <div class="work-panel" id="work-panel-lawrence" role="region" aria-label="About Sons and Lovers">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/lawrence-320.webp" alt="Black-and-white portrait of D. H. Lawrence" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/lawrence-320.webp" srcset="assets/lawrence-160.webp 160w, assets/lawrence-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of D. H. Lawrence" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Paul Morel, a miner’s son with a gift for painting, is torn between his fierce mother and the women he loves. Lawrence’s most autobiographical novel, and his most tender.</p>
                   <p class="work-note"><span>Reading note</span>The warmest way into Lawrence; the mining village is drawn from life.</p>
@@ -5105,7 +5143,7 @@
         <article class="work-entry" data-search="the metamorphosis franz kafka">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-kafka">
             <span class="work-year">1915</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Metamorphosis</span>
               <span class="work-author">Franz Kafka · Novella</span>
             </span>
@@ -5116,7 +5154,7 @@
           <div class="work-panel" id="work-panel-kafka" role="region" aria-label="About The Metamorphosis">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/kafka-320.webp" alt="Black-and-white portrait of Franz Kafka" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/kafka-320.webp" srcset="assets/kafka-160.webp 160w, assets/kafka-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Franz Kafka" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Gregor Samsa wakes as a monstrous insect and worries mainly about missing his train. Kafka’s deadpan nightmare of family, work and shame is funny until it isn’t.</p>
                   <p class="work-note"><span>Reading note</span>An hour’s read and the perfect first Kafka. Then “In the Penal Colony.”</p>
@@ -5129,7 +5167,7 @@
         <article class="work-entry" data-search="mrs dalloway virginia woolf">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-woolf">
             <span class="work-year">1925</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Mrs Dalloway</span>
               <span class="work-author">Virginia Woolf · Novel</span>
             </span>
@@ -5140,7 +5178,7 @@
           <div class="work-panel" id="work-panel-woolf" role="region" aria-label="About Mrs Dalloway">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/woolf-320.webp" alt="Black-and-white portrait of Virginia Woolf" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/woolf-320.webp" srcset="assets/woolf-160.webp 160w, assets/woolf-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Virginia Woolf" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Clarissa Dalloway buys flowers and prepares a party across one June day in London, while a shell-shocked veteran drifts toward crisis. Woolf makes a single day hold whole lives.</p>
                   <p class="work-note"><span>Reading note</span>Let it wash over you; the sentences are the experience.</p>
@@ -5153,7 +5191,7 @@
         <article class="work-entry" data-search="the great gatsby f. scott fitzgerald">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-fitzgerald">
             <span class="work-year">1925</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Great Gatsby</span>
               <span class="work-author">F. Scott Fitzgerald · Novel</span>
             </span>
@@ -5164,7 +5202,7 @@
           <div class="work-panel" id="work-panel-fitzgerald" role="region" aria-label="About The Great Gatsby">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/fitzgerald-320.webp" alt="Black-and-white portrait of F. Scott Fitzgerald" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/fitzgerald-320.webp" srcset="assets/fitzgerald-160.webp 160w, assets/fitzgerald-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of F. Scott Fitzgerald" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Jay Gatsby throws glittering parties to win back Daisy Buchanan across the bay, and the Jazz Age glitters and rots at once. The great American novel of longing, in under 200 pages.</p>
                   <p class="work-note"><span>Reading note</span>Short, perfect, and sadder every time you reread it.</p>
@@ -5177,7 +5215,7 @@
         <article class="work-entry" data-search="the sound and the fury william faulkner">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-faulkner">
             <span class="work-year">1929</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Sound and the Fury</span>
               <span class="work-author">William Faulkner · Novel</span>
             </span>
@@ -5188,7 +5226,7 @@
           <div class="work-panel" id="work-panel-faulkner" role="region" aria-label="About The Sound and the Fury">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/faulkner-320.webp" alt="Black-and-white portrait of William Faulkner" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/faulkner-320.webp" srcset="assets/faulkner-160.webp 160w, assets/faulkner-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of William Faulkner" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>The Compson family falls apart in Mississippi, told first through Benjy, who cannot order time, then through his brothers. Faulkner’s boldest experiment — and his masterpiece.</p>
                   <p class="work-note"><span>Reading note</span>Demanding but rewarding; the appendix Faulkner later wrote helps, read it after.</p>
@@ -5201,7 +5239,7 @@
         <article class="work-entry" data-search="brave new world aldous huxley">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-huxley">
             <span class="work-year">1932</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Brave New World</span>
               <span class="work-author">Aldous Huxley · Dystopian novel</span>
             </span>
@@ -5212,7 +5250,7 @@
           <div class="work-panel" id="work-panel-huxley" role="region" aria-label="About Brave New World">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/huxley-centered-320.webp" alt="Black-and-white portrait of Aldous Huxley" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/huxley-centered-320.webp" srcset="assets/huxley-centered-160.webp 160w, assets/huxley-centered-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Aldous Huxley" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>In a future engineered for pleasure — hatcheries, soma, no families, no Shakespeare — one man asks for God, poetry and danger. Huxley’s warning reads less like fiction every decade.</p>
                   <p class="work-note"><span>Reading note</span>Brisk and chilling; pair it with Orwell’s Nineteen Eighty-Four to compare nightmares.</p>
@@ -5225,7 +5263,7 @@
         <article class="work-entry" data-search="the stranger albert camus">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-camus">
             <span class="work-year">1942</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Stranger</span>
               <span class="work-author">Albert Camus · Novel</span>
             </span>
@@ -5236,7 +5274,7 @@
           <div class="work-panel" id="work-panel-camus" role="region" aria-label="About The Stranger">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/camus-320.webp" alt="Black-and-white portrait of Albert Camus" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/camus-320.webp" srcset="assets/camus-160.webp 160w, assets/camus-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Albert Camus" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Meursault, indifferent to his mother’s death, to love, to everything, kills a man on a beach and is condemned as much for his honesty as for the act. Camus’s absurd, in plain sunlight.</p>
                   <p class="work-note"><span>Reading note</span>Very short and very clear; then The Myth of Sisyphus for the philosophy behind it.</p>
@@ -5249,7 +5287,7 @@
         <article class="work-entry" data-search="ficciones jorge luis borges">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-borges">
             <span class="work-year">1944</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Ficciones</span>
               <span class="work-author">Jorge Luis Borges · Short stories</span>
             </span>
@@ -5260,7 +5298,7 @@
           <div class="work-panel" id="work-panel-borges" role="region" aria-label="About Ficciones">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/borges-centered-320.webp" alt="Black-and-white portrait of Jorge Luis Borges" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/borges-centered-320.webp" srcset="assets/borges-centered-160.webp 160w, assets/borges-centered-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Jorge Luis Borges" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Libraries containing every book, a garden where time forks, a man who remembers everything. Borges’s stories are labyrinths you can finish in twenty minutes and think about for years.</p>
                   <p class="work-note"><span>Reading note</span>Start with “The Library of Babel” and “The Garden of Forking Paths.”</p>
@@ -5273,7 +5311,7 @@
         <article class="work-entry" data-search="no exit jean-paul sartre">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-sartre">
             <span class="work-year">1944</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">No Exit</span>
               <span class="work-author">Jean-Paul Sartre · Play</span>
             </span>
@@ -5284,7 +5322,7 @@
           <div class="work-panel" id="work-panel-sartre" role="region" aria-label="About No Exit">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/sartre-320.webp" alt="Black-and-white portrait of Jean-Paul Sartre" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/sartre-320.webp" srcset="assets/sartre-160.webp 160w, assets/sartre-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Jean-Paul Sartre" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Three strangers are locked in a room in Hell — no fire, no torturer, just each other, forever. “Hell is other people” entered the language from this one-act play.</p>
                   <p class="work-note"><span>Reading note</span>An hour to read; existentialism with the philosophy worn lightly.</p>
@@ -5297,7 +5335,7 @@
         <article class="work-entry" data-search="nineteen eighty-four george orwell">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-orwell">
             <span class="work-year">1949</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">Nineteen Eighty-Four</span>
               <span class="work-author">George Orwell · Dystopian novel</span>
             </span>
@@ -5308,7 +5346,7 @@
           <div class="work-panel" id="work-panel-orwell" role="region" aria-label="About Nineteen Eighty-Four">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/orwell-320.webp" alt="Black-and-white portrait of George Orwell" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/orwell-320.webp" srcset="assets/orwell-160.webp 160w, assets/orwell-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of George Orwell" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Winston Smith, a clerk who rewrites history for the Party, dares to think for himself under Big Brother’s eye. Orwell’s last novel named the tools of control we still argue about.</p>
                   <p class="work-note"><span>Reading note</span>Plain, urgent prose; the appendix on Newspeak is worth the extra ten minutes.</p>
@@ -5321,7 +5359,7 @@
         <article class="work-entry" data-search="the old man and the sea ernest hemingway">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-hemingway">
             <span class="work-year">1952</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Old Man and the Sea</span>
               <span class="work-author">Ernest Hemingway · Novella</span>
             </span>
@@ -5332,7 +5370,7 @@
           <div class="work-panel" id="work-panel-hemingway" role="region" aria-label="About The Old Man and the Sea">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/hemingway-320.webp" alt="Black-and-white portrait of Ernest Hemingway" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/hemingway-320.webp" srcset="assets/hemingway-160.webp 160w, assets/hemingway-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Ernest Hemingway" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Santiago, an old Cuban fisherman, hooks a marlin bigger than his boat and fights it for three days. Hemingway’s clearest, kindest book — the one that won him the Nobel Prize.</p>
                   <p class="work-note"><span>Reading note</span>A single sitting. Then The Sun Also Rises for the young Hemingway.</p>
@@ -5345,7 +5383,7 @@
         <article class="work-entry" data-search="the master and margarita mikhail bulgakov">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-bulgakov">
             <span class="work-year">1966–67</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">The Master and Margarita</span>
               <span class="work-author">Mikhail Bulgakov · Novel</span>
             </span>
@@ -5356,7 +5394,7 @@
           <div class="work-panel" id="work-panel-bulgakov" role="region" aria-label="About The Master and Margarita">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/bulgakov-centered-320.webp" alt="Black-and-white portrait of Mikhail Bulgakov" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/bulgakov-centered-320.webp" srcset="assets/bulgakov-centered-160.webp 160w, assets/bulgakov-centered-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Mikhail Bulgakov" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>The Devil visits 1930s Moscow with a talking cat, while a censored writer and his lover Margarita fight for their book and each other. Written in secret, published decades after Bulgakov’s death.</p>
                   <p class="work-note"><span>Reading note</span>Wild, funny and moving; don’t worry about catching every reference.</p>
@@ -5369,7 +5407,7 @@
         <article class="work-entry" data-search="one hundred years of solitude gabriel garcía márquez">
           <button class="work-toggle" type="button" aria-expanded="false" aria-controls="work-panel-garcia-marquez">
             <span class="work-year">1967</span>
-            <span class="work-heading">
+            <span>
               <span class="work-title">One Hundred Years of Solitude</span>
               <span class="work-author">Gabriel García Márquez · Novel</span>
             </span>
@@ -5380,7 +5418,7 @@
           <div class="work-panel" id="work-panel-garcia-marquez" role="region" aria-label="About One Hundred Years of Solitude">
             <div class="author-panel-clip">
               <div class="work-body">
-                <img class="work-thumb" src="assets/garcia-marquez-320.webp" alt="Black-and-white portrait of Gabriel García Márquez" loading="lazy" decoding="async" />
+                <img class="work-thumb" src="assets/garcia-marquez-320.webp" srcset="assets/garcia-marquez-160.webp 160w, assets/garcia-marquez-320.webp 320w" sizes="(max-width: 640px) 76px, 120px" alt="Black-and-white portrait of Gabriel García Márquez" loading="lazy" decoding="async" />
                 <div class="work-text">
                   <p>Seven generations of the Buendía family rise and repeat themselves in Macondo, where ghosts sit at the table and it rains for four years. The book that carried magical realism to the world.</p>
                   <p class="work-note"><span>Reading note</span>Keep the family tree at the front open; the names repeat on purpose.</p>
@@ -5417,7 +5455,7 @@
           <a class="tl-entry" href="#authors/sophocles" aria-label="Sophocles, c. 497–406 BC. Open biography">
             <span class="tl-year">497 BC</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/sophocles-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/sophocles-320.webp" srcset="assets/sophocles-160.webp 160w, assets/sophocles-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Sophocles</span>
               <span class="tl-sub">c. 497–406 BC · Ancient Greece · Playwright</span>
@@ -5427,7 +5465,7 @@
           <a class="tl-entry" href="#authors/socrates" aria-label="Socrates, c. 470–399 BC. Open biography">
             <span class="tl-year">470 BC</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/socrates-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/socrates-320.webp" srcset="assets/socrates-160.webp 160w, assets/socrates-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Socrates</span>
               <span class="tl-sub">c. 470–399 BC · Ancient Greece · Philosopher</span>
@@ -5437,7 +5475,7 @@
           <a class="tl-entry" href="#authors/plato" aria-label="Plato, c. 428–348 BC. Open biography">
             <span class="tl-year">428 BC</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/plato-black-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/plato-black-320.webp" srcset="assets/plato-black-160.webp 160w, assets/plato-black-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Plato</span>
               <span class="tl-sub">c. 428–348 BC · Ancient Greece · Philosopher</span>
@@ -5447,7 +5485,7 @@
           <a class="tl-entry" href="#authors/aristotle" aria-label="Aristotle, 384–322 BC. Open biography">
             <span class="tl-year">384 BC</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/aristotle-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/aristotle-320.webp" srcset="assets/aristotle-160.webp 160w, assets/aristotle-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Aristotle</span>
               <span class="tl-sub">384–322 BC · Ancient Greece · Philosopher</span>
@@ -5458,7 +5496,7 @@
           <a class="tl-entry" href="#authors/chaucer" aria-label="Geoffrey Chaucer, c. 1343–1400. Open biography">
             <span class="tl-year">1343</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/chaucer-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/chaucer-320.webp" srcset="assets/chaucer-160.webp 160w, assets/chaucer-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Geoffrey Chaucer</span>
               <span class="tl-sub">c. 1343–1400 · England · Poet</span>
@@ -5468,7 +5506,7 @@
           <a class="tl-entry" href="#authors/milton" aria-label="John Milton, 1608–1674. Open biography">
             <span class="tl-year">1608</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/milton-centered-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/milton-centered-320.webp" srcset="assets/milton-centered-160.webp 160w, assets/milton-centered-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">John Milton</span>
               <span class="tl-sub">1608–1674 · England · Poet</span>
@@ -5478,7 +5516,7 @@
           <a class="tl-entry" href="#authors/goethe" aria-label="Johann Wolfgang von Goethe, 1749–1832. Open biography">
             <span class="tl-year">1749</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/goethe-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/goethe-320.webp" srcset="assets/goethe-160.webp 160w, assets/goethe-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Johann Wolfgang von Goethe</span>
               <span class="tl-sub">1749–1832 · Germany · Poet &amp; Playwright</span>
@@ -5489,7 +5527,7 @@
           <a class="tl-entry" href="#authors/pushkin" aria-label="Alexander Pushkin, 1799–1837. Open biography">
             <span class="tl-year">1799</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/pushkin-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/pushkin-320.webp" srcset="assets/pushkin-160.webp 160w, assets/pushkin-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Alexander Pushkin</span>
               <span class="tl-sub">1799–1837 · Russia · Poet</span>
@@ -5499,7 +5537,7 @@
           <a class="tl-entry" href="#authors/hugo" aria-label="Victor Hugo, 1802–1885. Open biography">
             <span class="tl-year">1802</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/hugo-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/hugo-320.webp" srcset="assets/hugo-160.webp 160w, assets/hugo-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Victor Hugo</span>
               <span class="tl-sub">1802–1885 · France · Poet &amp; Novelist</span>
@@ -5509,7 +5547,7 @@
           <a class="tl-entry" href="#authors/poe" aria-label="Edgar Allan Poe, 1809–1849. Open biography">
             <span class="tl-year">1809</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/poe-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/poe-320.webp" srcset="assets/poe-160.webp 160w, assets/poe-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Edgar Allan Poe</span>
               <span class="tl-sub">1809–1849 · United States · Poet &amp; Story Writer</span>
@@ -5519,7 +5557,7 @@
           <a class="tl-entry" href="#authors/gogol" aria-label="Nikolai Gogol, 1809–1852. Open biography">
             <span class="tl-year">1809</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/gogol-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/gogol-320.webp" srcset="assets/gogol-160.webp 160w, assets/gogol-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Nikolai Gogol</span>
               <span class="tl-sub">1809–1852 · Russian Empire · Novelist &amp; Playwright</span>
@@ -5529,7 +5567,7 @@
           <a class="tl-entry" href="#authors/dickens" aria-label="Charles Dickens, 1812–1870. Open biography">
             <span class="tl-year">1812</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/dickens-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/dickens-320.webp" srcset="assets/dickens-160.webp 160w, assets/dickens-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Charles Dickens</span>
               <span class="tl-sub">1812–1870 · England · Novelist</span>
@@ -5539,7 +5577,7 @@
           <a class="tl-entry" href="#authors/turgenev" aria-label="Ivan Turgenev, 1818–1883. Open biography">
             <span class="tl-year">1818</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/turgenev-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/turgenev-320.webp" srcset="assets/turgenev-160.webp 160w, assets/turgenev-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Ivan Turgenev</span>
               <span class="tl-sub">1818–1883 · Russia · Novelist</span>
@@ -5549,7 +5587,7 @@
           <a class="tl-entry" href="#authors/dostoevsky" aria-label="Fyodor Dostoevsky, 1821–1881. Open biography">
             <span class="tl-year">1821</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/dostoevsky-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/dostoevsky-320.webp" srcset="assets/dostoevsky-160.webp 160w, assets/dostoevsky-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Fyodor Dostoevsky</span>
               <span class="tl-sub">1821–1881 · Russia · Novelist</span>
@@ -5559,7 +5597,7 @@
           <a class="tl-entry" href="#authors/ibsen" aria-label="Henrik Ibsen, 1828–1906. Open biography">
             <span class="tl-year">1828</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/ibsen-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/ibsen-320.webp" srcset="assets/ibsen-160.webp 160w, assets/ibsen-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Henrik Ibsen</span>
               <span class="tl-sub">1828–1906 · Norway · Playwright</span>
@@ -5569,7 +5607,7 @@
           <a class="tl-entry" href="#authors/tolstoy" aria-label="Leo Tolstoy, 1828–1910. Open biography">
             <span class="tl-year">1828</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/tolstoy-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/tolstoy-320.webp" srcset="assets/tolstoy-160.webp 160w, assets/tolstoy-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Leo Tolstoy</span>
               <span class="tl-sub">1828–1910 · Russia · Novelist</span>
@@ -5579,7 +5617,7 @@
           <a class="tl-entry" href="#authors/dickinson" aria-label="Emily Dickinson, 1830–1886. Open biography">
             <span class="tl-year">1830</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/dickinson-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/dickinson-320.webp" srcset="assets/dickinson-160.webp 160w, assets/dickinson-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Emily Dickinson</span>
               <span class="tl-sub">1830–1886 · United States · Poet</span>
@@ -5589,7 +5627,7 @@
           <a class="tl-entry" href="#authors/twain" aria-label="Mark Twain, 1835–1910. Open biography">
             <span class="tl-year">1835</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/twain-centered-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/twain-centered-320.webp" srcset="assets/twain-centered-160.webp 160w, assets/twain-centered-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Mark Twain</span>
               <span class="tl-sub">1835–1910 · United States · Novelist &amp; Humorist</span>
@@ -5599,7 +5637,7 @@
           <a class="tl-entry" href="#authors/hardy" aria-label="Thomas Hardy, 1840–1928. Open biography">
             <span class="tl-year">1840</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/hardy-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/hardy-320.webp" srcset="assets/hardy-160.webp 160w, assets/hardy-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Thomas Hardy</span>
               <span class="tl-sub">1840–1928 · England · Novelist &amp; Poet</span>
@@ -5609,7 +5647,7 @@
           <a class="tl-entry" href="#authors/zola" aria-label="Émile Zola, 1840–1902. Open biography">
             <span class="tl-year">1840</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/zola-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/zola-320.webp" srcset="assets/zola-160.webp 160w, assets/zola-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Émile Zola</span>
               <span class="tl-sub">1840–1902 · France · Novelist</span>
@@ -5619,7 +5657,7 @@
           <a class="tl-entry" href="#authors/wilde" aria-label="Oscar Wilde, 1854–1900. Open biography">
             <span class="tl-year">1854</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/wilde-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/wilde-320.webp" srcset="assets/wilde-160.webp 160w, assets/wilde-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Oscar Wilde</span>
               <span class="tl-sub">1854–1900 · Ireland · Playwright &amp; Poet</span>
@@ -5629,7 +5667,7 @@
           <a class="tl-entry" href="#authors/conrad" aria-label="Joseph Conrad, 1857–1924. Open biography">
             <span class="tl-year">1857</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/conrad-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/conrad-320.webp" srcset="assets/conrad-160.webp 160w, assets/conrad-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Joseph Conrad</span>
               <span class="tl-sub">1857–1924 · Poland &amp; England · Novelist</span>
@@ -5639,7 +5677,7 @@
           <a class="tl-entry" href="#authors/chekhov" aria-label="Anton Chekhov, 1860–1904. Open biography">
             <span class="tl-year">1860</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/chekhov-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/chekhov-320.webp" srcset="assets/chekhov-160.webp 160w, assets/chekhov-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Anton Chekhov</span>
               <span class="tl-sub">1860–1904 · Russia · Playwright &amp; Story Writer</span>
@@ -5650,7 +5688,7 @@
           <a class="tl-entry" href="#authors/woolf" aria-label="Virginia Woolf, 1882–1941. Open biography">
             <span class="tl-year">1882</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/woolf-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/woolf-320.webp" srcset="assets/woolf-160.webp 160w, assets/woolf-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Virginia Woolf</span>
               <span class="tl-sub">1882–1941 · England · Novelist &amp; Essayist</span>
@@ -5660,7 +5698,7 @@
           <a class="tl-entry" href="#authors/kafka" aria-label="Franz Kafka, 1883–1924. Open biography">
             <span class="tl-year">1883</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/kafka-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/kafka-320.webp" srcset="assets/kafka-160.webp 160w, assets/kafka-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Franz Kafka</span>
               <span class="tl-sub">1883–1924 · Prague · Novelist &amp; Story Writer</span>
@@ -5670,7 +5708,7 @@
           <a class="tl-entry" href="#authors/lawrence" aria-label="D. H. Lawrence, 1885–1930. Open biography">
             <span class="tl-year">1885</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/lawrence-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/lawrence-320.webp" srcset="assets/lawrence-160.webp 160w, assets/lawrence-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">D. H. Lawrence</span>
               <span class="tl-sub">1885–1930 · England · Novelist &amp; Poet</span>
@@ -5680,7 +5718,7 @@
           <a class="tl-entry" href="#authors/bulgakov" aria-label="Mikhail Bulgakov, 1891–1940. Open biography">
             <span class="tl-year">1891</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/bulgakov-centered-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/bulgakov-centered-320.webp" srcset="assets/bulgakov-centered-160.webp 160w, assets/bulgakov-centered-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Mikhail Bulgakov</span>
               <span class="tl-sub">1891–1940 · Russian Empire / USSR · Novelist &amp; Playwright</span>
@@ -5690,7 +5728,7 @@
           <a class="tl-entry" href="#authors/huxley" aria-label="Aldous Huxley, 1894–1963. Open biography">
             <span class="tl-year">1894</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/huxley-centered-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/huxley-centered-320.webp" srcset="assets/huxley-centered-160.webp 160w, assets/huxley-centered-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Aldous Huxley</span>
               <span class="tl-sub">1894–1963 · England · Novelist</span>
@@ -5700,7 +5738,7 @@
           <a class="tl-entry" href="#authors/fitzgerald" aria-label="F. Scott Fitzgerald, 1896–1940. Open biography">
             <span class="tl-year">1896</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/fitzgerald-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/fitzgerald-320.webp" srcset="assets/fitzgerald-160.webp 160w, assets/fitzgerald-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">F. Scott Fitzgerald</span>
               <span class="tl-sub">1896–1940 · United States · Novelist</span>
@@ -5710,7 +5748,7 @@
           <a class="tl-entry" href="#authors/faulkner" aria-label="William Faulkner, 1897–1962. Open biography">
             <span class="tl-year">1897</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/faulkner-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/faulkner-320.webp" srcset="assets/faulkner-160.webp 160w, assets/faulkner-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">William Faulkner</span>
               <span class="tl-sub">1897–1962 · United States · Novelist</span>
@@ -5720,7 +5758,7 @@
           <a class="tl-entry" href="#authors/hemingway" aria-label="Ernest Hemingway, 1899–1961. Open biography">
             <span class="tl-year">1899</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/hemingway-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/hemingway-320.webp" srcset="assets/hemingway-160.webp 160w, assets/hemingway-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Ernest Hemingway</span>
               <span class="tl-sub">1899–1961 · United States · Novelist</span>
@@ -5730,7 +5768,7 @@
           <a class="tl-entry" href="#authors/borges" aria-label="Jorge Luis Borges, 1899–1986. Open biography">
             <span class="tl-year">1899</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/borges-centered-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/borges-centered-320.webp" srcset="assets/borges-centered-160.webp 160w, assets/borges-centered-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Jorge Luis Borges</span>
               <span class="tl-sub">1899–1986 · Argentina · Story Writer &amp; Poet</span>
@@ -5740,7 +5778,7 @@
           <a class="tl-entry" href="#authors/orwell" aria-label="George Orwell, 1903–1950. Open biography">
             <span class="tl-year">1903</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/orwell-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/orwell-320.webp" srcset="assets/orwell-160.webp 160w, assets/orwell-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">George Orwell</span>
               <span class="tl-sub">1903–1950 · England · Novelist &amp; Essayist</span>
@@ -5750,7 +5788,7 @@
           <a class="tl-entry" href="#authors/sartre" aria-label="Jean-Paul Sartre, 1905–1980. Open biography">
             <span class="tl-year">1905</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/sartre-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/sartre-320.webp" srcset="assets/sartre-160.webp 160w, assets/sartre-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Jean-Paul Sartre</span>
               <span class="tl-sub">1905–1980 · France · Philosopher &amp; Novelist</span>
@@ -5760,7 +5798,7 @@
           <a class="tl-entry" href="#authors/camus" aria-label="Albert Camus, 1913–1960. Open biography">
             <span class="tl-year">1913</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/camus-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/camus-320.webp" srcset="assets/camus-160.webp 160w, assets/camus-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Albert Camus</span>
               <span class="tl-sub">1913–1960 · Algeria &amp; France · Novelist &amp; Philosopher</span>
@@ -5770,7 +5808,7 @@
           <a class="tl-entry" href="#authors/garcia-marquez" aria-label="Gabriel García Márquez, 1927–2014. Open biography">
             <span class="tl-year">1927</span>
             <span class="tl-dot" aria-hidden="true"></span>
-            <img class="tl-thumb" src="assets/garcia-marquez-320.webp" alt="" loading="lazy" decoding="async" />
+            <img class="tl-thumb" src="assets/garcia-marquez-320.webp" srcset="assets/garcia-marquez-160.webp 160w, assets/garcia-marquez-320.webp 320w" sizes="(max-width: 640px) 48px, 64px" alt="" loading="lazy" decoding="async" />
             <span class="tl-main">
               <span class="tl-name">Gabriel García Márquez</span>
               <span class="tl-sub">1927–2014 · Colombia · Novelist</span>
@@ -5789,7 +5827,7 @@
       <div class="about-inner">
         <div class="ornament" aria-hidden="true"><span></span></div>
         <h2>About</h2>
-        <p class="about-version">v1.2</p>
+        <p class="about-version">v1.3</p>
         <a class="collection-back about-back" href="#top">← Back to Home</a>
       </div>
     </div>
@@ -5802,10 +5840,20 @@
         var themeToggle = document.getElementById("themeToggle");
         var chromeBar = document.getElementById("chromeBar");
         var backToTop = document.getElementById("backToTop");
-        // The Lithub title at the top of every page but Home
-        var mastheadTitles = Array.prototype.slice.call(
-          document.querySelectorAll(".page-title")
-        );
+        // The Lithub title at the top of every page but Home.
+        // Its document position is measured when a page is shown
+        // (and on resize), so the scroll handler never reads
+        // layout: a getBoundingClientRect on every scroll frame
+        // forced the browser to flush style and layout mid-scroll.
+        // Infinity on Home, which has no title and no arrow.
+        var titleBottom = Infinity;
+        function measureTitle() {
+          var view = document.querySelector(".view:not([hidden])");
+          var title = view ? view.querySelector(".page-title") : null;
+          titleBottom = title
+            ? title.getBoundingClientRect().bottom + window.scrollY
+            : Infinity;
+        }
         var open = false;
 
         // The three lines and the toggle react the moment the
@@ -5851,16 +5899,8 @@
             "is-visible",
             !open && !chromeHidden && y > 12
           );
-          var title = null;
-          for (var i = 0; i < mastheadTitles.length; i++) {
-            if (!mastheadTitles[i].closest(".view").hidden) {
-              title = mastheadTitles[i];
-              break;
-            }
-          }
-          var titleGone =
-            title !== null && title.getBoundingClientRect().bottom <= 0;
-          setBackToTopVisible(!open && titleGone);
+          // The arrow appears once the title has scrolled past
+          setBackToTopVisible(!open && y >= titleBottom);
         }
         // The arrow is removed from the page while hidden and
         // only rendered for its fade in and out
@@ -5892,7 +5932,24 @@
           },
           { passive: true }
         );
-        window.addEventListener("resize", updateButtonVisibility);
+        var resizeTicking = false;
+        window.addEventListener("resize", function () {
+          if (resizeTicking) return;
+          resizeTicking = true;
+          requestAnimationFrame(function () {
+            resizeTicking = false;
+            measureTitle();
+            updateButtonVisibility();
+          });
+        });
+        // The title's height can shift a few pixels when Cormorant
+        // swaps in; measure again once the fonts have landed.
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () {
+            measureTitle();
+            updateButtonVisibility();
+          });
+        }
 
         // The arrow carries the reader back to the top of the page
         backToTop.addEventListener("click", function () {
@@ -6013,6 +6070,7 @@
           incoming.classList.remove("view");
           void incoming.offsetWidth;
           incoming.classList.add("view");
+          measureTitle();
           menuLinks.forEach(function (link) {
             var route = link.getAttribute("data-route");
             if (route === page) link.setAttribute("aria-current", "page");
@@ -6062,23 +6120,27 @@
 
         /* ---------- Author biographies slide down ---------- */
         var entries = document.querySelectorAll(".author-entry");
+        // One biography open at a time; remembering which one
+        // means closing it touches that entry only, not all 36
+        // (each with a querySelector through its whole biography).
+        var openEntry = null;
         function closeAuthors() {
-          entries.forEach(function (other) {
-            other.classList.remove("is-open");
-            other
-              .querySelector(".author-toggle")
-              .setAttribute("aria-expanded", "false");
-          });
+          if (!openEntry) return;
+          openEntry.classList.remove("is-open");
+          openEntry._toggle.setAttribute("aria-expanded", "false");
+          openEntry = null;
         }
         function openAuthor(entry) {
+          if (openEntry === entry) return;
           closeAuthors();
+          openEntry = entry;
           entry.classList.add("is-open");
-          entry
-            .querySelector(".author-toggle")
-            .setAttribute("aria-expanded", "true");
+          entry._toggle.setAttribute("aria-expanded", "true");
         }
         entries.forEach(function (entry) {
           var toggle = entry.querySelector(".author-toggle");
+          entry._toggle = toggle;
+          entry._index = entry.querySelector(".author-index");
           toggle.addEventListener("click", function () {
             var willOpen = !entry.classList.contains("is-open");
             // One biography open at a time
@@ -6143,6 +6205,12 @@
         // Searchable text: the author's name only, nothing else
         entryList.forEach(function (entry) {
           entry._name = entry.querySelector(".author-name").textContent.trim();
+          entry._subText = entry
+            .querySelector(".author-sub")
+            .textContent.trim();
+          entry._thumbSrc = entry
+            .querySelector(".author-thumb")
+            .getAttribute("src");
           entry._searchText = fold(entry._name);
           // Common spellings of Dostoevsky's name find him too
           if (entry._searchText.indexOf("dostoevsky") !== -1) {
@@ -6153,6 +6221,31 @@
         var reducedMotion = window.matchMedia(
           "(prefers-reduced-motion: reduce)"
         );
+
+        // The three orders never change, so each is sorted once
+        // and reused, not re-sorted on every keystroke.
+        var sortedOrders = {};
+        var orderedFor = null; // sort value the list is in now
+        function sortedEntries() {
+          if (!sortedOrders[sortValue]) {
+            sortedOrders[sortValue] = entryList.slice().sort(function (a, b) {
+              if (sortValue === "alphabet") {
+                return a._name.localeCompare(b._name);
+              }
+              if (sortValue === "birth-year") {
+                return (
+                  Number(a.getAttribute("data-birth-year")) -
+                  Number(b.getAttribute("data-birth-year"))
+                );
+              }
+              return (
+                Number(a.getAttribute("data-popularity")) -
+                Number(b.getAttribute("data-popularity"))
+              );
+            });
+          }
+          return sortedOrders[sortValue];
+        }
 
         // mode: "search" glides live results into place, "sort" fades
         // the whole list into its new order, anything else is instant.
@@ -6169,10 +6262,8 @@
               if (!entry.hidden) {
                 firstTops.set(entry, entry.getBoundingClientRect().top);
               }
-            });
-            // Stop any glide still running; the new one starts in
-            // this same frame, so nothing visibly snaps.
-            entryList.forEach(function (entry) {
+              // Stop any glide still running; the new one starts in
+              // this same frame, so nothing visibly snaps.
               if (entry.getAnimations) {
                 entry.getAnimations().forEach(function (animation) {
                   animation.cancel();
@@ -6181,44 +6272,43 @@
             });
           }
           var query = fold(searchInput.value.trim());
-          var sorted = entryList.slice().sort(function (a, b) {
-            if (sortValue === "alphabet") {
-              return a._name.localeCompare(b._name);
-            }
-            if (sortValue === "birth-year") {
-              return (
-                Number(a.getAttribute("data-birth-year")) -
-                Number(b.getAttribute("data-birth-year"))
-              );
-            }
-            return (
-              Number(a.getAttribute("data-popularity")) -
-              Number(b.getAttribute("data-popularity"))
-            );
-          });
+          var sorted = sortedEntries();
+          // Re-appending all 36 entries on every keystroke moved
+          // every node in the list even when the order had not
+          // changed; only a sort change needs the DOM reordered.
+          var reorder = orderedFor !== sortValue;
+          if (reorder) orderedFor = sortValue;
           var visible = 0;
           sorted.forEach(function (entry) {
-            authorList.appendChild(entry);
+            if (reorder) authorList.appendChild(entry);
             var matches = !query || entry._searchText.indexOf(query) !== -1;
-            entry.hidden = !matches;
+            if (entry.hidden === matches) entry.hidden = !matches;
             if (matches) {
               visible += 1;
-              entry.querySelector(".author-index").textContent =
-                (visible < 10 ? "0" : "") + visible;
-            } else if (entry.classList.contains("is-open")) {
-              entry.classList.remove("is-open");
-              entry
-                .querySelector(".author-toggle")
-                .setAttribute("aria-expanded", "false");
+              var label = (visible < 10 ? "0" : "") + visible;
+              if (entry._index.textContent !== label) {
+                entry._index.textContent = label;
+              }
+            } else if (entry === openEntry) {
+              closeAuthors();
             }
           });
           var noResultsWasHidden = noResults.hidden;
-          noResults.hidden = visible !== 0;
-          authorList.hidden = visible === 0;
-          countLine.textContent = query
+          if (noResults.hidden !== (visible !== 0)) {
+            noResults.hidden = visible !== 0;
+          }
+          if (authorList.hidden !== (visible === 0)) {
+            authorList.hidden = visible === 0;
+          }
+          var countText = query
             ? visible + " of " + entryList.length + " authors"
             : entryList.length + " authors";
-          clearButton.hidden = !searchInput.value;
+          if (countLine.textContent !== countText) {
+            countLine.textContent = countText;
+          }
+          if (clearButton.hidden === !!searchInput.value) {
+            clearButton.hidden = !searchInput.value;
+          }
           if (mode === "sort") {
             authorList.classList.remove("is-reordering");
             void authorList.offsetWidth;
@@ -6444,8 +6534,8 @@
         // and portrait all come from each author's entry there.
         var featuredPool = entryList.map(function (entry) {
           var slug = entry.id.replace("entry-", "");
-          var sub = entry.querySelector(".author-sub").textContent.trim();
-          var thumb = entry.querySelector(".author-thumb").getAttribute("src");
+          var sub = entry._subText;
+          var thumb = entry._thumbSrc;
           return {
             slug: slug,
             name: entry._name,
@@ -6483,9 +6573,12 @@
             "Open the biography of " + author.name
           );
           var img = card.querySelector("img");
-          img.src = author.portrait;
-          img.srcset = author.thumb + " 320w, " + author.portrait + " 560w";
+          // sizes/srcset before src, so the browser picks the
+          // right candidate at once instead of fetching the 560
+          // and then swapping down to the 320 on a phone.
           img.sizes = "(max-width: 480px) 36vw, 320px";
+          img.srcset = author.thumb + " 320w, " + author.portrait + " 560w";
+          img.src = author.portrait;
           img.alt = "Black-and-white portrait of " + author.name;
           var heading = card.querySelector("h3");
           heading.textContent = author.name;
@@ -6498,7 +6591,14 @@
         function preloadNextFeatured() {
           var next = featuredDeck[featuredPos + 1];
           if (next) {
+            // Preload the same candidate the card will actually
+            // use (the 320 on a phone or a 1x screen), not always
+            // the 560 — that download was wasted wherever the
+            // card then chose the smaller file.
             var img = new Image();
+            img.decoding = "async";
+            img.sizes = "(max-width: 480px) 36vw, 320px";
+            img.srcset = next.thumb + " 320w, " + next.portrait + " 560w";
             img.src = next.portrait;
           }
         }
@@ -6652,17 +6752,21 @@
 
         /* ---------- Works slide down, one at a time ---------- */
         var workEntries = document.querySelectorAll(".work-entry");
+        // As with the authors: one open at a time, and closing
+        // touches only that entry.
+        var openWork = null;
         workEntries.forEach(function (entry) {
           var toggle = entry.querySelector(".work-toggle");
+          entry._toggle = toggle;
           toggle.addEventListener("click", function () {
-            var willOpen = !entry.classList.contains("is-open");
-            workEntries.forEach(function (other) {
-              other.classList.remove("is-open");
-              other
-                .querySelector(".work-toggle")
-                .setAttribute("aria-expanded", "false");
-            });
+            var willOpen = openWork !== entry;
+            if (openWork) {
+              openWork.classList.remove("is-open");
+              openWork._toggle.setAttribute("aria-expanded", "false");
+              openWork = null;
+            }
             if (willOpen) {
+              openWork = entry;
               entry.classList.add("is-open");
               toggle.setAttribute("aria-expanded", "true");
               window.setTimeout(function () {
@@ -6693,7 +6797,7 @@
             var matches =
               !query || entry._searchText.indexOf(query) !== -1;
             var wasHidden = entry.hidden;
-            entry.hidden = !matches;
+            if (entry.hidden === matches) entry.hidden = !matches;
             if (matches) {
               visible += 1;
               // Newly shown results rise up into place, as on Authors
@@ -6712,19 +6816,27 @@
                 );
                 riseIndex += 1;
               }
-            } else if (entry.classList.contains("is-open")) {
+            } else if (entry === openWork) {
               entry.classList.remove("is-open");
-              entry
-                .querySelector(".work-toggle")
-                .setAttribute("aria-expanded", "false");
+              entry._toggle.setAttribute("aria-expanded", "false");
+              openWork = null;
             }
           });
-          noWorkResults.hidden = visible !== 0;
-          workListEl.hidden = visible === 0;
-          workCount.textContent = query
+          if (noWorkResults.hidden !== (visible !== 0)) {
+            noWorkResults.hidden = visible !== 0;
+          }
+          if (workListEl.hidden !== (visible === 0)) {
+            workListEl.hidden = visible === 0;
+          }
+          var workCountText = query
             ? visible + " of " + workEntryList.length + " works"
             : workEntryList.length + " works";
-          clearWorkButton.hidden = !workSearch.value;
+          if (workCount.textContent !== workCountText) {
+            workCount.textContent = workCountText;
+          }
+          if (clearWorkButton.hidden === !!workSearch.value) {
+            clearWorkButton.hidden = !workSearch.value;
+          }
         }
         function clearWorkSearch() {
           workSearch.value = "";
