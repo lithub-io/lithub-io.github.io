@@ -202,7 +202,12 @@
           filter 0.52s cubic-bezier(0.32, 0.72, 0, 1),
           visibility 0s linear 0s;
       }
-      .menu-button:hover span { background: var(--accent); }
+      /* Hover styles live behind (hover: hover) throughout, so a
+         tap on a touch screen never leaves a row or link stuck
+         in its hovered look. */
+      @media (hover: hover) {
+        .menu-button:hover span { background: var(--accent); }
+      }
       /* On scroll down the lines lift away, shrinking and softening
          as they go; on scroll up they settle back the same way. */
       .menu-button.is-hidden {
@@ -301,7 +306,9 @@
         box-shadow: 0 6px 18px var(--card-shadow);
         transition: border-color 0.25s ease, background-color 0.45s ease;
       }
-      .theme-toggle:hover .theme-toggle-track { border-color: var(--gray); }
+      @media (hover: hover) {
+        .theme-toggle:hover .theme-toggle-track { border-color: var(--gray); }
+      }
       .theme-toggle-knob {
         position: absolute;
         inset: 0;
@@ -378,10 +385,20 @@
         transition: color 0.2s ease, padding-left 0.2s ease;
       }
       .menu-drawer a:last-child { border-bottom: 1px solid var(--line); }
-      .menu-drawer a:hover,
+      @media (hover: hover) {
+        .menu-drawer a:hover {
+          color: var(--accent);
+          padding-left: 0.4rem;
+        }
+      }
+      /* The same rounded blue ring as the other controls,
+         never the browser's square rectangle */
       .menu-drawer a:focus-visible {
         color: var(--accent);
         padding-left: 0.4rem;
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 12px;
       }
 
       /* ---------- Hero ---------- */
@@ -500,6 +517,12 @@
         padding: 0.6rem 1rem;
         min-height: 44px;
       }
+      .scroll-cue:focus-visible {
+        color: var(--accent);
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 999px;
+      }
       .scroll-cue svg { animation: drift 2.2s ease-in-out infinite; }
       @keyframes drift {
         0%, 100% { transform: translateY(0); }
@@ -565,8 +588,10 @@
         will-change: transform;
       }
       .card[hidden] { display: none; }
-      .card:hover {
-        box-shadow: 0 22px 52px rgba(0, 0, 0, 0.14);
+      @media (hover: hover) {
+        .card:hover {
+          box-shadow: 0 22px 52px rgba(0, 0, 0, 0.14);
+        }
       }
       .card:focus-visible {
         outline: 2px solid var(--accent);
@@ -593,10 +618,18 @@
         cursor: pointer;
         transition: color 0.2s ease, border-color 0.2s ease;
       }
-      .featured-controls button:hover,
+      @media (hover: hover) {
+        .featured-controls button:hover {
+          color: var(--accent);
+          border-bottom-color: var(--accent);
+        }
+      }
       .featured-controls button:focus-visible {
         color: var(--accent);
         border-bottom-color: var(--accent);
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 999px;
       }
       .card .photo {
         flex: 0 0 40%;
@@ -612,6 +645,22 @@
       .tl-thumb {
         display: block;
         filter: grayscale(1) contrast(1.05);
+      }
+      /* A hairline inset edge, so pale portrait edges never
+         bleed into the page behind them. The Featured photo is
+         masked into the card and keeps no edge. */
+      .author-thumb,
+      .author-portrait img,
+      .work-thumb,
+      .tl-thumb {
+        outline: 1px solid oklch(0 0 0 / 0.1);
+        outline-offset: -1px;
+      }
+      :root[data-theme="dark"] .author-thumb,
+      :root[data-theme="dark"] .author-portrait img,
+      :root[data-theme="dark"] .work-thumb,
+      :root[data-theme="dark"] .tl-thumb {
+        outline-color: oklch(1 0 0 / 0.1);
       }
       .card .photo img {
         width: 100%;
@@ -699,13 +748,17 @@
         text-transform: uppercase;
         margin: 0 0 1rem;
       }
-      .collection-head h2 {
+      .collection-head h1 {
         font-family: "Cormorant Garamond", Georgia, serif;
         font-weight: 600;
         font-size: clamp(3.4rem, 11vw, 6.5rem);
         line-height: 0.95;
         margin: 0;
       }
+      /* Page headings take focus on arrival (tabindex="-1") so
+         keyboard and screen-reader readers land at the top of
+         the new page; that programmatic focus shows no ring. */
+      .view h1[tabindex="-1"]:focus { outline: none; }
       .collection-head .lede {
         font-family: "Newsreader", Georgia, "Times New Roman", serif;
         font-weight: 450;
@@ -774,10 +827,13 @@
         cursor: pointer;
       }
       .clear-search[hidden] { display: none; }
-      .clear-search:hover { color: var(--collection-accent); }
+      @media (hover: hover) {
+        .clear-search:hover { color: var(--collection-accent); }
+      }
       .clear-search:focus-visible {
         outline: 2px solid var(--collection-accent);
         outline-offset: -2px;
+        border-radius: 50%;
       }
       /* ---------- Sort rolldown ---------- */
       .sort-field {
@@ -812,12 +868,15 @@
         transform-origin: left;
         transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .sort-field:hover .sort-button::after,
       .sort-button:focus-visible::after,
       .sort-field.is-open .sort-button::after { transform: scaleX(1); }
+      @media (hover: hover) {
+        .sort-field:hover .sort-button::after { transform: scaleX(1); }
+      }
       .sort-button:focus-visible {
         outline: 2px solid var(--collection-accent);
         outline-offset: 4px;
+        border-radius: 8px;
       }
       .sort-button-prefix {
         color: var(--collection-gray);
@@ -831,15 +890,19 @@
         line-height: 1;
         transition: color 0.25s ease;
       }
-      .sort-field:hover .sort-button-value,
       .sort-field.is-open .sort-button-value { color: var(--collection-accent); }
+      @media (hover: hover) {
+        .sort-field:hover .sort-button-value { color: var(--collection-accent); }
+      }
       .sort-chevron {
         display: grid;
         place-items: center;
         color: var(--collection-gray);
         transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
       }
-      .sort-field:hover .sort-chevron { color: var(--collection-accent); }
+      @media (hover: hover) {
+        .sort-field:hover .sort-chevron { color: var(--collection-accent); }
+      }
       .sort-field.is-open .sort-chevron {
         transform: rotate(180deg);
         color: var(--collection-accent);
@@ -887,7 +950,7 @@
         gap: 0.7rem;
         padding: 0.55rem 0.7rem 0.7rem;
         color: var(--collection-accent);
-        font-size: 0.72rem;
+        font-size: 0.78rem;
         font-weight: 600;
         letter-spacing: 0.22em;
         text-transform: uppercase;
@@ -934,8 +997,10 @@
       .sort-field.is-open .sort-option:nth-of-type(4) {
         transition-delay: 0.22s, 0.22s, 0s;
       }
-      .sort-option:hover,
       .sort-option:focus-visible { background: var(--collection-accent-faint); }
+      @media (hover: hover) {
+        .sort-option:hover { background: var(--collection-accent-faint); }
+      }
       .sort-option:focus-visible {
         outline: 1px solid var(--collection-accent);
         outline-offset: -1px;
@@ -962,8 +1027,10 @@
         min-width: 0;
         transition: transform 0.25s ease;
       }
-      .sort-option:hover .sort-option-text,
       .sort-option:focus-visible .sort-option-text { transform: translateX(4px); }
+      @media (hover: hover) {
+        .sort-option:hover .sort-option-text { transform: translateX(4px); }
+      }
       .sort-option-title {
         display: block;
         font-family: "Cormorant Garamond", Georgia, serif;
@@ -1029,6 +1096,11 @@
         font-size: 0.95rem;
         cursor: pointer;
       }
+      .no-results button:focus-visible {
+        outline: 2px solid var(--collection-accent);
+        outline-offset: 3px;
+        border-radius: 999px;
+      }
 
       .author-entry { border-top: 1px solid var(--collection-line); }
       .author-toggle {
@@ -1069,10 +1141,15 @@
         display: block;
         transition: color 0.25s ease, transform 0.25s ease;
       }
-      .author-toggle:hover .author-name,
       .author-entry.is-open .author-name {
         color: var(--collection-accent);
         transform: translateX(6px);
+      }
+      @media (hover: hover) {
+        .author-toggle:hover .author-name {
+          color: var(--collection-accent);
+          transform: translateX(6px);
+        }
       }
       .author-sub {
         display: block;
@@ -1090,8 +1167,10 @@
         color: var(--collection-ink);
         transition: transform 0.4s ease, color 0.25s ease;
       }
-      .author-toggle:hover .author-chevron {
-        color: var(--collection-accent);
+      @media (hover: hover) {
+        .author-toggle:hover .author-chevron {
+          color: var(--collection-accent);
+        }
       }
       /* The chevron turns on the same smooth curve as the slide
          below, in both directions, so the whole motion shares
@@ -1279,15 +1358,25 @@
         padding: 0.7rem 0;
         min-height: 44px;
       }
-      .collection-back:hover { color: var(--collection-accent); }
+      @media (hover: hover) {
+        .collection-back:hover { color: var(--collection-accent); }
+      }
+      .collection-back:focus-visible {
+        color: var(--collection-accent);
+        outline: 2px solid var(--collection-accent);
+        outline-offset: 3px;
+        border-radius: 999px;
+      }
       .menu-drawer a[aria-current="page"] { color: var(--accent); }
       /* The three lines take the collection pages' ink colour,
          unless the menu drawer is open beneath them */
       body.on-collection .menu-button:not([aria-expanded="true"]) span {
         background: var(--collection-ink);
       }
-      body.on-collection .menu-button:not([aria-expanded="true"]):hover span {
-        background: var(--collection-accent);
+      @media (hover: hover) {
+        body.on-collection .menu-button:not([aria-expanded="true"]):hover span {
+          background: var(--collection-accent);
+        }
       }
       .author-entry { scroll-margin-top: 1rem; }
 
@@ -1341,7 +1430,7 @@
       .work-toggle {
         width: 100%;
         display: grid;
-        grid-template-columns: 6.5rem 1fr auto;
+        grid-template-columns: 6.5rem minmax(0, 1fr) auto;
         align-items: center;
         gap: 1.4rem;
         padding: 1.45rem 0.4rem;
@@ -1356,6 +1445,11 @@
         outline: 2px solid var(--collection-accent);
         outline-offset: -2px;
       }
+      /* The title column may shrink below its longest word
+         ("Metamorphosis"), so the chevron stays on screen
+         even at 320px instead of pushing the page sideways */
+      .work-toggle > span,
+      .work-title { min-width: 0; }
       .work-year {
         font-family: "Cormorant Garamond", Georgia, serif;
         font-style: italic;
@@ -1371,10 +1465,15 @@
         display: block;
         transition: color 0.25s ease, transform 0.25s ease;
       }
-      .work-toggle:hover .work-title,
       .work-entry.is-open .work-title {
         color: var(--collection-accent);
         transform: translateX(6px);
+      }
+      @media (hover: hover) {
+        .work-toggle:hover .work-title {
+          color: var(--collection-accent);
+          transform: translateX(6px);
+        }
       }
       .work-author {
         display: block;
@@ -1433,9 +1532,17 @@
         border-bottom: 1px solid var(--collection-accent);
         transition: color 0.2s ease;
       }
-      .work-meet:hover, .work-meet:focus-visible { color: var(--collection-ink); }
+      .work-meet:focus-visible {
+        color: var(--collection-ink);
+        outline: 2px solid var(--collection-accent);
+        outline-offset: 3px;
+        border-radius: 999px;
+      }
+      @media (hover: hover) {
+        .work-meet:hover { color: var(--collection-ink); }
+      }
       @media (max-width: 640px) {
-        .work-toggle { grid-template-columns: 4.6rem 1fr auto; gap: 0.9rem; padding: 1.2rem 0.2rem; }
+        .work-toggle { grid-template-columns: 4.6rem minmax(0, 1fr) auto; gap: 0.9rem; padding: 1.2rem 0.2rem; }
         .work-year { font-size: 1.05rem; white-space: normal; line-height: 1.2; }
         .work-body { grid-template-columns: 76px 1fr; gap: 1.2rem; padding-left: 0.2rem; }
         .work-thumb { width: 76px; height: 96px; }
@@ -1514,10 +1621,15 @@
         position: relative;
         z-index: 1;
       }
-      .tl-entry:hover .tl-dot,
       .tl-entry:focus-visible .tl-dot {
         background: var(--collection-accent);
         transform: rotate(45deg) scale(1.35);
+      }
+      @media (hover: hover) {
+        .tl-entry:hover .tl-dot {
+          background: var(--collection-accent);
+          transform: rotate(45deg) scale(1.35);
+        }
       }
       .tl-thumb {
         width: 64px;
@@ -1534,9 +1646,11 @@
         display: block;
         transition: color 0.25s ease, transform 0.25s ease;
       }
-      .tl-entry:hover .tl-name {
-        color: var(--collection-accent);
-        transform: translateX(6px);
+      @media (hover: hover) {
+        .tl-entry:hover .tl-name {
+          color: var(--collection-accent);
+          transform: translateX(6px);
+        }
       }
       .tl-sub {
         display: block;
@@ -1610,15 +1724,18 @@
         text-decoration: none;
         transition: color 0.2s ease;
       }
-      .page-title:hover,
       .page-title:focus-visible { color: var(--accent); }
-      .collection .page-title:hover,
       .collection .page-title:focus-visible {
         color: var(--collection-accent);
+      }
+      @media (hover: hover) {
+        .page-title:hover { color: var(--accent); }
+        .collection .page-title:hover { color: var(--collection-accent); }
       }
       .page-title:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
+        border-radius: 999px;
       }
       .collection .page-title:focus-visible {
         outline-color: var(--collection-accent);
@@ -1665,10 +1782,15 @@
           border-color 0.2s ease,
           color 0.2s ease;
       }
-      .back-to-top:hover,
       .back-to-top:focus-visible {
         border-color: var(--accent);
         color: var(--accent);
+      }
+      @media (hover: hover) {
+        .back-to-top:hover {
+          border-color: var(--accent);
+          color: var(--accent);
+        }
       }
       .back-to-top:focus-visible {
         outline: 2px solid var(--accent);
@@ -1680,11 +1802,16 @@
         background: var(--collection-surface);
         color: var(--collection-ink);
       }
-      body.on-collection .back-to-top:hover,
       body.on-collection .back-to-top:focus-visible {
         border-color: var(--collection-accent);
         color: var(--collection-accent);
         outline-color: var(--collection-accent);
+      }
+      @media (hover: hover) {
+        body.on-collection .back-to-top:hover {
+          border-color: var(--collection-accent);
+          color: var(--collection-accent);
+        }
       }
 
       /* ---------- About page ---------- */
@@ -1705,7 +1832,7 @@
         align-items: center;
         justify-content: center;
       }
-      .about h2 {
+      .about h1 {
         font-family: "Cormorant Garamond", Georgia, serif;
         font-weight: 600;
         font-size: clamp(3.4rem, 11vw, 6.5rem);
@@ -1722,7 +1849,9 @@
         margin: 1.6rem 0 0;
       }
       .about-back { color: var(--gray); }
-      .about-back:hover { color: var(--accent); }
+      @media (hover: hover) {
+        .about-back:hover { color: var(--accent); }
+      }
 
       footer {
         border-top: 1px solid var(--line);
@@ -1809,7 +1938,7 @@
     <div class="view" id="homeView">
     <header class="hero" id="top">
       <div class="ornament" aria-hidden="true"><span></span></div>
-      <h1>Lithub</h1>
+      <h1 tabindex="-1">Lithub</h1>
       <p class="subtitle">Explore Literature Giants and their works</p>
       <a class="scroll-cue" href="#featured">
         Scroll
@@ -1873,10 +2002,10 @@
     <!-- ============ Authors page ============ -->
     <div class="view collection" id="authorsView" hidden>
       <div class="page-masthead"><a class="page-title" href="#top" aria-label="Lithub — back to Home">Lithub</a></div>
-      <div class="collection-inner">
+      <main class="collection-inner">
         <div class="collection-head">
           <p class="kicker">The Collection</p>
-          <h2>Authors</h2>
+          <h1 tabindex="-1">Authors</h1>
           <p class="lede">Every writer in the Lithub collection. Choose a name to open their story — early life, great works, and the legacy they left behind.</p>
           <div class="rule" aria-hidden="true"></div>
         </div>
@@ -4541,16 +4670,16 @@
         </p>
 
         <a class="collection-back" href="#top">← Back to Home</a>
-      </div>
+      </main>
     </div>
 
     <!-- ============ Works page ============ -->
     <div class="view collection" id="worksView" hidden>
       <div class="page-masthead"><a class="page-title" href="#top" aria-label="Lithub — back to Home">Lithub</a></div>
-      <div class="collection-inner">
+      <main class="collection-inner">
         <div class="collection-head">
           <p class="kicker">The Bookshelf</p>
-          <h2>Works</h2>
+          <h1 tabindex="-1">Works</h1>
           <p class="lede">One signature work for every writer in the collection, in the order they were written — from Antigone to One Hundred Years of Solitude. Choose a title to open it.</p>
           <div class="rule" aria-hidden="true"></div>
         </div>
@@ -5436,16 +5565,16 @@
         </p>
 
         <a class="collection-back" href="#top">← Back to Home</a>
-      </div>
+      </main>
     </div>
 
     <!-- ============ Timeline page ============ -->
     <div class="view collection" id="timelineView" hidden>
       <div class="page-masthead"><a class="page-title" href="#top" aria-label="Lithub — back to Home">Lithub</a></div>
-      <div class="collection-inner">
+      <main class="collection-inner">
         <div class="collection-head">
           <p class="kicker">Twenty-Five Centuries</p>
-          <h2>Timeline</h2>
+          <h1 tabindex="-1">Timeline</h1>
           <p class="lede">Every writer in the collection, in the order they were born, down one vertical line — from Sophocles in ancient Athens to García Márquez. Choose a name to open their biography.</p>
           <div class="rule" aria-hidden="true"></div>
         </div>
@@ -5818,18 +5947,18 @@
         </div>
 
         <a class="collection-back" href="#top">← Back to Home</a>
-      </div>
+      </main>
     </div>
 
     <!-- ============ About page ============ -->
     <div class="view about" id="aboutView" hidden>
       <div class="page-masthead"><a class="page-title" href="#top" aria-label="Lithub — back to Home">Lithub</a></div>
-      <div class="about-inner">
+      <main class="about-inner">
         <div class="ornament" aria-hidden="true"><span></span></div>
-        <h2>About</h2>
-        <p class="about-version">v1.3</p>
+        <h1 tabindex="-1">About</h1>
+        <p class="about-version">v1.4</p>
         <a class="collection-back about-back" href="#top">← Back to Home</a>
-      </div>
+      </main>
     </div>
 
     <script>
@@ -5967,15 +6096,36 @@
           button.setAttribute("aria-expanded", String(open));
           button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
           drawer.classList.toggle("is-open", open);
-          drawer.setAttribute("aria-hidden", String(!open));
+          // While the drawer is open the page behind it is inert,
+          // so tabbing cycles through the three lines and the
+          // drawer links only, never the dimmed controls behind
+          // the scrim.
+          var behind = document.querySelectorAll(
+            ".view, #themeToggle, #backToTop"
+          );
           if (open) {
+            drawer.setAttribute("aria-hidden", "false");
+            behind.forEach(function (el) {
+              el.inert = true;
+            });
             scrim.hidden = false;
             // Let the scrim paint before fading it in
             requestAnimationFrame(function () {
               scrim.classList.add("is-open");
             });
             document.body.style.overflow = "hidden";
+            // Keyboard readers start on the current page's link
+            var current = drawer.querySelector('a[aria-current="page"]');
+            (current || drawer.querySelector("a")).focus();
           } else {
+            behind.forEach(function (el) {
+              el.inert = false;
+            });
+            // Focus returns to the three lines however the menu
+            // was closed — Escape, the scrim, or choosing a page
+            // (a page change then moves it to the new heading).
+            button.focus();
+            drawer.setAttribute("aria-hidden", "true");
             if (window.scrollY > 12) chromeHidden = true;
             scrim.classList.remove("is-open");
             document.body.style.overflow = "";
@@ -5996,9 +6146,27 @@
           if (event.target.closest("a")) setMenu(false);
         });
         document.addEventListener("keydown", function (event) {
-          if (event.key === "Escape" && open) {
+          if (!open) return;
+          if (event.key === "Escape") {
             setMenu(false);
-            button.focus();
+            return;
+          }
+          if (event.key !== "Tab") return;
+          // Keep tabbing inside the drawer; inert already does
+          // this where supported, this covers older browsers.
+          var stops = [button].concat(
+            Array.prototype.slice.call(drawer.querySelectorAll("a"))
+          );
+          var index = stops.indexOf(document.activeElement);
+          if (index === -1) {
+            event.preventDefault();
+            stops[event.shiftKey ? stops.length - 1 : 0].focus();
+          } else if (event.shiftKey && index === 0) {
+            event.preventDefault();
+            stops[stops.length - 1].focus();
+          } else if (!event.shiftKey && index === stops.length - 1) {
+            event.preventDefault();
+            stops[0].focus();
           }
         });
         updateButtonVisibility();
@@ -6055,6 +6223,7 @@
 
         function showPage(page) {
           if (page === currentPage) return;
+          var firstPage = currentPage === null;
           currentPage = page;
           Object.keys(views).forEach(function (key) {
             views[key].hidden = key !== page;
@@ -6077,6 +6246,14 @@
             else link.removeAttribute("aria-current");
           });
           document.title = pageTitles[page];
+          // A page change lands keyboard and screen-reader
+          // readers on the new page's heading instead of
+          // dropping focus to <body>; first load leaves focus
+          // where the browser put it.
+          if (!firstPage) {
+            var heading = incoming.querySelector("h1");
+            if (heading) heading.focus({ preventScroll: true });
+          }
         }
 
         function applyRoute(scroll) {
@@ -6484,8 +6661,9 @@
            Drawn from the Authors collection above, in shuffled order so
            nobody repeats until everyone has had a turn. Every few
            seconds the card slides out to the right and the next writer
-           slides in from the left. Hovering, focusing, or leaving the
-           section holds the current author still. */
+           slides in from the left. Hovering, focusing, tapping the
+           card, or leaving the section holds the current author
+           still. */
         var featuredDetails = {
           tolstoy: ["Russia's great novelist of conscience and history, whose vast, humane epics follow families and nations through love, war, and the search for meaning.", "War and Peace · Anna Karenina"],
           hugo: ["France's towering poet and novelist, champion of the poor and the outcast, whose sweeping romances turned Paris itself into a character.", "Les Misérables · The Hunchback of Notre-Dame"],
@@ -6611,6 +6789,7 @@
         var featuredStartedAt = 0;
         var featuredRemaining = FEATURED_MS;
         var featuredHeld = false; // pointer or focus is on the card
+        var featuredTouchHeld = false; // tapped: holds until "Another author"
         var featuredInView = false;
         var featuredPaused = reducedMotion.matches;
         var featuredSliding = false;
@@ -6619,6 +6798,7 @@
           return (
             !featuredPaused &&
             !featuredHeld &&
+            !featuredTouchHeld &&
             featuredInView &&
             !document.hidden &&
             !views.home.hidden &&
@@ -6707,6 +6887,13 @@
             });
         }
 
+        // A tap on the card holds it still for reading; only
+        // "Another author" sets it moving again.
+        featuredStage.addEventListener("pointerdown", function () {
+          if (featuredTouchHeld) return;
+          featuredTouchHeld = true;
+          holdFeatured();
+        });
         featuredStage.addEventListener("mouseenter", function () {
           featuredHeld = true;
           holdFeatured();
@@ -6726,8 +6913,21 @@
           }
         });
         featuredNext.addEventListener("click", function () {
+          featuredTouchHeld = false;
           advanceFeatured();
         });
+        // Follow the reader's motion preference if it changes
+        // mid-visit, not only as it stood at load
+        function onReducedMotionChange(event) {
+          featuredPaused = event.matches;
+          if (event.matches) holdFeatured();
+          else scheduleFeatured();
+        }
+        if (reducedMotion.addEventListener) {
+          reducedMotion.addEventListener("change", onReducedMotionChange);
+        } else if (reducedMotion.addListener) {
+          reducedMotion.addListener(onReducedMotionChange);
+        }
         document.addEventListener("visibilitychange", function () {
           if (document.hidden) holdFeatured();
           else scheduleFeatured();
